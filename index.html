@@ -220,9 +220,6 @@
   table.dt tbody td{ padding:9px 12px; border-bottom:1px solid var(--paper-3); vertical-align:middle; }
   table.dt tbody tr:last-child td{ border-bottom:none; }
   table.dt tbody tr:hover{ background:var(--paper-2); }
-  table.dt tbody tr.row-clickable{ cursor:pointer; }
-  table.dt tbody tr.row-clickable .btn{ pointer-events:none; }
-  table.dt tbody tr.row-clickable .btn.row-action{ pointer-events:auto; }
   .cell-muted{ color:var(--ink-faint); }
   .cell-desc{ max-width:280px; }
   .cell-note{ max-width:280px; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -237,22 +234,6 @@
   .empty-state{ padding:50px 20px; text-align:center; color:var(--ink-faint); }
   .empty-state svg{ margin-bottom:10px; opacity:.5; }
   .empty-state b{ display:block; color:var(--ink-soft); font-size:.95rem; margin-bottom:4px; }
-
-  /* ============ PRELEVA LAYOUT ============ */
-  .preleva-grid{ display:grid; grid-template-columns:1fr 340px; gap:20px; align-items:start; }
-  .cart-panel{ position:sticky; top:0; background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; }
-  .cart-panel h3{ margin:0 0 12px; font-size:.95rem; display:flex; align-items:center; justify-content:space-between; }
-  .cart-count{ font-family:'JetBrains Mono',monospace; background:var(--accent-soft); color:var(--accent-ink); border-radius:999px; padding:1px 9px; font-size:.75rem; font-weight:700; }
-  .cart-line{ background:var(--white); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; }
-  .cart-line-top{ display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-  .cart-line-cat{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.82rem; }
-  .cart-line-desc{ font-size:.78rem; color:var(--ink-soft); margin-top:2px; }
-  .cart-line-meta{ font-size:.74rem; color:var(--ink-faint); margin-top:4px; }
-  .cart-remove{ background:none; border:none; color:var(--ink-faint); cursor:pointer; font-size:1rem; line-height:1; padding:2px; }
-  .cart-remove:hover{ color:var(--critical); }
-  .cart-empty{ text-align:center; color:var(--ink-faint); font-size:.85rem; padding:26px 10px; }
-  .cart-fields{ display:flex; flex-direction:column; gap:10px; margin:14px 0; }
-  .cart-total{ font-size:.78rem; color:var(--ink-soft); margin:10px 0; }
 
   /* ============ MODAL ============ */
   .modal-overlay{
@@ -302,9 +283,53 @@
   .hist-list{ font-size:.78rem; color:var(--ink-soft); }
   .hist-list li{ margin-bottom:4px; }
 
-  /* elementi che esistono solo per telefono/tablet: nascosti su desktop */
-  .mobile-top, .cart-bar, .cart-backdrop, .cart-close, .m-note, .filters-toggle{ display:none; }
-  .cart-bar[hidden]{ display:none !important; }
+  /* ============ GIACENZA / INVENTARIO ============ */
+  .result-count{ font-size:.78rem; color:var(--ink-faint); margin:-4px 0 10px; min-height:1em; }
+  .diff-pos{ color:var(--good); font-weight:700; }
+  .diff-neg{ color:var(--critical); font-weight:700; }
+  .diff-zero{ color:var(--ink-faint); }
+  .m-only{ display:none; }
+  .sync-dot.warn{ background:var(--warn); }
+  .stat-row{ grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); }
+  .settings-box{ background:var(--paper-2); border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; margin-bottom:16px; }
+  .settings-box summary{ cursor:pointer; font-size:.84rem; font-weight:700; color:var(--ink-soft); }
+  .settings-fields{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:12px; margin-top:12px; }
+  .btn.flag-on{ background:var(--warn-soft); border-color:var(--warn-soft); color:var(--warn); }
+  tr.row-flag td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
+  td.c-act{ white-space:nowrap; }
+  td.c-act .btn + .btn{ margin-left:6px; }
+
+  /* ---- Conta ---- */
+  .ct-setup{ padding:18px; max-width:760px; }
+  .ct-filters{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
+  .ct-start{ width:100%; justify-content:center; min-height:48px; font-size:1rem; }
+  .ct-top{ display:flex; align-items:center; gap:12px; margin-bottom:12px; max-width:640px; }
+  .ct-top #ctProg{ font-weight:700; font-size:.9rem; white-space:nowrap; }
+  .ct-bar{ flex:1; height:8px; border-radius:99px; background:var(--paper-3); overflow:hidden; }
+  .ct-bar i{ display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .ct-card{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:20px; max-width:640px; box-shadow:var(--shadow); }
+  .ct-mat{ font-size:1.7rem; font-weight:700; overflow-wrap:anywhere; }
+  .ct-desc{ font-size:1.02rem; margin:4px 0 6px; line-height:1.35; }
+  .ct-meta{ font-size:.82rem; color:var(--ink-soft); margin-bottom:14px; }
+  .ct-boxes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .ct-box{ background:var(--paper-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
+  .ct-box .lbl{ font-size:.64rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); }
+  .ct-box b{ font-size:1.3rem; overflow-wrap:anywhere; }
+  .ct-note{ display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:.85rem; margin-bottom:10px; padding:8px 12px; background:var(--paper-2); border-radius:10px; }
+  .ct-already{ font-size:.85rem; margin-bottom:10px; color:var(--ink-soft); }
+  .ct-big{ width:100%; justify-content:center; min-height:56px; font-size:1.05rem; margin-top:4px; }
+  .ct-or{ text-align:center; font-size:.76rem; color:var(--ink-faint); margin:10px 0; }
+  .ct-input{ display:flex; gap:10px; }
+  .ct-input .input{ flex:1; min-width:0; font-size:1.5rem; font-weight:700; text-align:center; min-height:56px; font-family:'JetBrains Mono',monospace; }
+  .ct-input .btn{ min-height:56px; padding:0 18px; }
+  .ct-nav{ display:flex; gap:8px; margin-top:14px; }
+  .ct-nav .btn{ flex:1; justify-content:center; padding-left:8px; padding-right:8px; }
+  .ct-end{ text-align:center; padding:20px 4px; }
+  .ct-end b{ font-size:1.4rem; }
+  .ct-end-btns{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+
+  /* elementi che esistono solo per il telefono: nascosti su desktop */
+  .mobile-top, .m-note{ display:none; }
   button, .nav-item, .pin-key{ -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 
   /* ============ TOUCH (telefoni e tablet) ============ */
@@ -313,7 +338,6 @@
     .btn-sm{ min-height:38px; padding:8px 13px; }
     .input, select.input, textarea.input{ min-height:44px; font-size:16px; }
     .editable-cell{ border-bottom-style:solid; border-bottom-color:var(--line); }
-    .cart-remove{ font-size:1.5rem; padding:4px 10px; }
   }
 
   /* ============ TABLET E SCHERMI MEDI (fino a 1100px) ============ */
@@ -325,43 +349,10 @@
     .sync-status{ justify-content:center; }
     .nav-item{ flex-direction:column; justify-content:center; gap:5px; padding:10px 4px; font-size:.68rem; text-align:center; line-height:1.15; position:relative; }
     .nav-item svg{ width:22px; height:22px; }
-    .nav-badge{ position:absolute; top:3px; left:calc(50% + 6px); margin:0; }
-    .main{ padding:22px 22px 60px; }
+    .main{ padding:22px 22px 40px; }
     table.dt thead th{ padding:9px 9px; }
     table.dt tbody td{ padding:8px 9px; }
     .cell-desc, .cell-note{ max-width:200px; min-width:130px; }
-    td.editable-cell[data-edit="soglia"]{ white-space:nowrap; }
-  }
-
-  /* ============ CARRELLO A SCORRIMENTO (tablet verticale e telefono) ============ */
-  @media (max-width: 980px){
-    .preleva-grid{ grid-template-columns:1fr; }
-    .main{ padding-bottom:110px; }
-    .cart-panel{
-      position:fixed; top:auto; left:0; right:0; bottom:0; margin:0 auto; max-width:560px; z-index:150;
-      max-height:88vh; max-height:88dvh; overflow-y:auto; overscroll-behavior:contain;
-      border-radius:18px 18px 0 0; border-bottom:none; box-shadow:var(--shadow-lg);
-      padding:16px 18px calc(18px + env(safe-area-inset-bottom));
-      transform:translateY(105%); visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s;
-    }
-    .cart-panel.open{ transform:none; visibility:visible; transition:transform .25s ease; }
-    .cart-panel h3{ font-size:1.05rem; }
-    .cart-close{ display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; margin:-6px -8px -6px 0; border:none; background:transparent; color:var(--ink-soft); font-size:1.8rem; line-height:1; cursor:pointer; }
-    /* Il carrello NON blocca il resto della pagina: sotto il pannello si continua a vedere
-       e toccare la ricerca, per poter aggiungere altri materiali senza dover chiudere nulla.
-       Il pulsante × in alto al pannello resta il modo per richiuderlo. */
-    .cart-backdrop{ display:none; }
-    .cart-bar{
-      display:flex; align-items:center; justify-content:space-between; gap:12px;
-      position:fixed; z-index:120; left:104px; right:16px; bottom:16px;
-      padding:14px 18px; border:none; border-radius:14px; background:var(--accent); color:#fff;
-      font-size:.92rem; font-weight:700; cursor:pointer; box-shadow:var(--shadow-lg); text-align:left;
-    }
-    .cart-bar-l{ display:inline-flex; align-items:center; gap:9px; }
-    .cart-bar-r{ font-size:.8rem; font-weight:600; opacity:.9; white-space:nowrap; }
-    .cart-bar-n{ background:rgba(255,255,255,.25); border-radius:999px; padding:1px 9px; font-family:'JetBrains Mono',monospace; font-size:.8rem; }
-    body.sheet-open .cart-bar{ visibility:hidden; }
-    .toast-wrap{ top:16px; bottom:auto; }
   }
 
   /* ============ SCHEDE AL POSTO DELLE TABELLE (fino a 900px) ============ */
@@ -383,6 +374,7 @@
     table.dt.cards .c-desc{ order:3; flex:0 0 100%; max-width:none; font-size:.9rem; line-height:1.35; }
     table.dt.cards .m-note{ display:block; margin-top:5px; padding:6px 9px; border-radius:7px; background:var(--warn-soft); color:var(--warn); font-size:.78rem; font-weight:600; white-space:pre-wrap; overflow-wrap:anywhere; }
     table.dt.cards .note-icon{ display:none; }
+    table.dt.cards .m-only{ display:inline; margin-right:4px; font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
     table.dt.cards .c-meta{ order:4; flex:0 0 auto; font-size:.8rem; }
     table.dt.cards .c-meta::before{ content:attr(data-label) ": "; font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
     table.dt.cards .c-meta:empty{ display:none; }
@@ -394,16 +386,17 @@
     table.dt.cards .c-edit::before{ content:attr(data-label); display:block; margin-bottom:2px; font-family:'Archivo',sans-serif; font-size:.62rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); }
     table.dt.cards .c-edit.c-wide{ flex-basis:100%; }
     table.dt.cards .c-edit:active{ background:var(--accent-soft); }
-    table.dt.cards .c-qty.editable-cell{ padding:5px 10px; background:var(--paper-2); border:1px solid var(--line); border-radius:9px; cursor:pointer; }
-    table.dt.cards .c-qty.editable-cell::after{ content:"\270E"; margin-left:8px; color:var(--ink-faint); font-size:.85rem; }
-    table.dt.cards .c-act{ order:6; flex:0 0 100%; margin-top:4px; display:flex; gap:8px; }
-    table.dt.cards .c-act .btn{ flex:1 1 0; justify-content:center; min-height:44px; font-size:.9rem; }
+    table.dt.cards .c-edit.c-info:active{ background:var(--paper-2); }
+    table.dt.cards .c-act{ order:6; flex:0 0 100%; margin-top:4px; display:flex; gap:8px; white-space:normal; }
+    table.dt.cards .c-act .btn{ flex:1 1 0; justify-content:center; min-height:44px; font-size:.86rem; white-space:normal; margin:0; }
+    table.dt.cards tbody tr.row-flag{ border-color:var(--warn); }
+    tr.row-flag td:first-child{ box-shadow:none; }
   }
 
   /* ============ TELEFONO (fino a 760px) ============ */
   @media (max-width: 760px){
     .app{ flex-direction:column; height:100vh; height:100dvh; }
-    .main{ order:1; flex:1 1 auto; min-height:0; padding:0 14px 130px; }
+    .main{ order:1; flex:1 1 auto; min-height:0; padding:0 14px 24px; }
     /* menu laterale -> barra di navigazione in basso */
     .sidebar{
       order:2; width:100%; flex:0 0 auto; flex-direction:row; padding:0 4px env(safe-area-inset-bottom);
@@ -412,8 +405,7 @@
     .sidebar .brand, .sidebar .sync-status{ display:none; }
     nav{ flex-direction:row; gap:0; width:100%; }
     .nav-item{ flex:1 1 0; min-width:0; min-height:58px; padding:8px 2px 7px; gap:4px; font-size:.66rem; border-radius:10px; }
-    .nav-item span:not(.nav-badge){ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .nav-badge{ top:3px; left:calc(50% + 4px); }
+    .nav-item span{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     /* barra in alto con nome app e stato di sincronizzazione */
     .mobile-top{
       display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:20;
@@ -423,8 +415,7 @@
     .mobile-top .brand-mark{ width:30px; height:30px; border-radius:8px; }
     .mobile-top b{ font-size:1rem; font-weight:700; }
     .mobile-sync{ margin-left:auto; display:flex; align-items:center; gap:7px; font-size:.74rem; color:var(--ink-faint); }
-    .cart-bar{ left:12px; right:12px; bottom:calc(66px + env(safe-area-inset-bottom)); }
-    .toast-wrap{ left:12px; right:12px; top:calc(62px + env(safe-area-inset-top)); align-items:stretch; }
+    .toast-wrap{ left:12px; right:12px; top:calc(62px + env(safe-area-inset-top)); bottom:auto; align-items:stretch; }
     .toast{ max-width:none; }
 
     .page-head{ margin-bottom:14px; gap:10px; }
@@ -432,8 +423,6 @@
     .page-head p{ font-size:.82rem; }
     .head-actions{ width:100%; align-items:stretch; }
     .head-actions .btn{ flex:1 1 auto; justify-content:center; }
-    .head-actions .field{ flex:1 1 100%; min-width:0 !important; }
-    .head-actions .field .input{ width:100% !important; }
     .stat-row{ grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px; }
     .stat-tile{ padding:9px 12px; }
     .stat-tile .n{ font-size:1.2rem; }
@@ -442,12 +431,6 @@
     .search-row{ gap:8px; margin-bottom:12px; }
     .search-row .input{ flex:1 1 100%; }
     .search-row select.input{ flex:1 1 calc(50% - 4px); min-width:0; }
-    .filters-toggle{ display:flex; width:100%; justify-content:center; margin-bottom:12px; }
-    .filters-bar.collapsible:not(.open){ display:none; }
-    .filters-bar{ gap:8px; }
-    .filters-bar .field{ flex:1 1 calc(50% - 4px); min-width:0; }
-    .filters-bar .btn{ flex:1 1 100%; justify-content:center; }
-    .list-note{ margin:-2px 0 10px; }
 
     .flow-note{ padding:11px 13px; font-size:.82rem; }
     .import-drop{ padding:26px 14px; margin-bottom:14px; }
@@ -461,6 +444,11 @@
     }
     .modal-actions{ gap:8px; }
     .modal-actions .btn{ flex:1 1 auto; justify-content:center; min-height:46px; }
+
+    .ct-card{ padding:16px; }
+    .ct-mat{ font-size:1.45rem; }
+    .ct-input .btn{ padding:0 12px; font-size:.86rem; }
+    .settings-fields{ grid-template-columns:1fr; }
 
     /* tastierino PIN più comodo */
     .pin-card{ padding:28px 22px; }
@@ -502,7 +490,7 @@
       <button class="pin-key" data-k="0">0</button>
       <button class="pin-key wide" data-k="back">&larr;</button>
     </div>
-    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 7</div>
+    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 9</div>
   </div>
 </div>
 
@@ -513,20 +501,19 @@
       <div class="brand-mark">
         <svg width="20" height="20" viewBox="0 0 100 100" fill="none"><rect x="21" y="20" width="6" height="64" fill="#fff"/><rect x="73" y="20" width="6" height="64" fill="#fff"/><rect x="21" y="44" width="58" height="4" fill="#fff"/><rect x="21" y="64" width="58" height="4" fill="#fff"/><rect x="21" y="82" width="58" height="4" fill="#fff"/><rect x="32" y="29" width="15" height="15" fill="#fff" fill-opacity=".8"/><rect x="53" y="33" width="15" height="11" fill="#F2B544"/><rect x="31" y="49" width="19" height="15" fill="#F2B544"/><rect x="55" y="52" width="14" height="12" fill="#fff" fill-opacity=".8"/><rect x="34" y="70" width="14" height="12" fill="#fff" fill-opacity=".8"/></svg>
       </div>
-      <div class="brand-text"><b>Magazzino</b><span>Gestione scorte</span></div>
+      <div class="brand-text"><b>Magazzino</b><span>Giacenza e inventario</span></div>
     </div>
     <nav>
-      <button class="nav-item active" data-screen="preleva">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9h-12L6 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 6L5 3H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg>
-        <span>Preleva</span>
-        <span class="nav-badge" id="cartBadge" hidden>0</span>
+      <button class="nav-item active" data-screen="giacenza">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Giacenza</span>
       </button>
-      <button class="nav-item" data-screen="storico">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.6 15a8 8 0 1 0 1.5-8.5L4 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>Storico prelievi</span>
+      <button class="nav-item" data-screen="conta">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Conta</span>
       </button>
       <button class="nav-item" data-screen="inventario">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M9 9v11" stroke="currentColor" stroke-width="2"/></svg>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="5" y="4" width="14" height="17" rx="2" stroke="currentColor" stroke-width="2"/><path d="M9 4V3h6v1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 13l2.2 2.2L15.5 10.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>Inventario</span>
       </button>
       <button class="nav-item" data-screen="importa">
@@ -551,99 +538,75 @@
       <div class="mobile-sync"><div class="sync-dot" id="syncDotM"></div><span id="syncLabelM">Connessione…</span></div>
     </div>
 
-    <!-- ===== PRELEVA ===== -->
-    <section class="screen active" id="screen-preleva">
+    <!-- ===== GIACENZA ===== -->
+    <section class="screen active" id="screen-giacenza">
       <div class="page-head">
         <div>
-          <h2>Preleva materiale</h2>
-          <p>Cerca per materiale o descrizione, aggiungi al prelievo e conferma.</p>
+          <h2>Giacenza</h2>
+          <p>Cerca un materiale per codice o descrizione e controlla quantità e ubicazione.</p>
         </div>
       </div>
 
-      <div class="preleva-grid">
-        <div>
-          <div class="search-row">
-            <input class="input" id="searchInput" type="text" placeholder="Cerca per materiale o descrizione…">
-            <select class="input" id="filterDivisione"><option value="">Tutte le divisioni</option></select>
-            <select class="input" id="filterMagazzino"><option value="">Tutti i magazzini</option></select>
-          </div>
-          <div class="table-wrap cards-wrap">
-            <table class="dt cards">
-              <thead>
-                <tr>
-                  <th>Materiale</th><th>Descrizione</th><th>Divisione</th><th>Magazzino</th>
-                  <th>Ubicazione</th><th>Quantità</th><th></th>
-                </tr>
-              </thead>
-              <tbody id="prelevaTbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="cart-panel" id="cartPanel">
-          <h3><span>Carrello prelievo <span class="cart-count" id="cartCountLabel">0</span></span><button class="cart-close" id="btnCartClose" type="button" aria-label="Chiudi carrello">&times;</button></h3>
-          <div id="cartLines"></div>
-          <div class="cart-fields">
-            <div class="field"><label>Operatore *</label><input class="input" id="fldOperatore" type="text" placeholder="Nome operatore"></div>
-            <div class="field"><label>ODL *</label><input class="input" id="fldOdl" type="text" placeholder="Numero ordine di lavoro"></div>
-            <div class="field"><label>Macchina *</label><input class="input" id="fldMacchina" type="text" placeholder="Macchina di destinazione"></div>
-          </div>
-          <button class="btn btn-primary" id="btnConfermaPrelievo" style="width:100%; justify-content:center;">Conferma prelievo</button>
-        </div>
+      <div class="search-row">
+        <input class="input" id="gzSearch" type="text" placeholder="Cerca per codice materiale o descrizione…" autocomplete="off">
+        <select class="input" id="gzStato">
+          <option value="">Tutte le scorte</option>
+          <option value="bassa">Scorta bassa o esaurita</option>
+          <option value="esaurito">Solo esaurite</option>
+        </select>
+        <select class="input" id="gzDiv"><option value="">Tutte le divisioni</option></select>
+        <select class="input" id="gzMag"><option value="">Tutti i magazzini</option></select>
       </div>
-    </section>
-
-    <!-- ===== STORICO ===== -->
-    <section class="screen" id="screen-storico">
-      <div class="page-head">
-        <div>
-          <h2>Storico prelievi</h2>
-          <p>Consulta i prelievi registrati ed esporta i dati per lo scarico su SAP.</p>
-        </div>
-        <div class="head-actions">
-          <button class="btn" id="btnExportStorico">Esporta storico completo</button>
-          <button class="btn btn-primary" id="btnExportDaScaricare">Esporta da scaricare su SAP</button>
-        </div>
-      </div>
-
-      <div class="stat-row" id="storicoStats"></div>
-
-      <button class="btn filters-toggle" id="btnToggleFiltri" type="button" aria-expanded="false">Filtri e ricerca &#9662;</button>
-      <div class="filters-bar collapsible" id="filtriStorico">
-        <div class="field"><label>Da</label><input class="input" id="filtStoricoDa" type="date"></div>
-        <div class="field"><label>A</label><input class="input" id="filtStoricoA" type="date"></div>
-        <div class="field"><label>Operatore</label><input class="input" id="filtStoricoOperatore" type="text" placeholder="Nome"></div>
-        <div class="field"><label>ODL</label><input class="input" id="filtStoricoOdl" type="text" placeholder="ODL"></div>
-        <div class="field">
-          <label>Stato</label>
-          <select class="input" id="filtStoricoStato">
-            <option value="">Tutti</option>
-            <option value="no">Da esportare</option>
-            <option value="si">Esportati</option>
-          </select>
-        </div>
-        <button class="btn btn-sm" id="btnResetFiltriStorico">Azzera filtri</button>
-      </div>
-      <p class="list-note" id="storicoListNote"></p>
+      <p class="result-count" id="gzCount"></p>
 
       <div class="table-wrap cards-wrap">
         <table class="dt cards">
           <thead>
-            <tr><th>Data/Ora</th><th>Operatore</th><th>ODL</th><th>Macchina</th><th>Articoli</th><th>Stato</th><th></th></tr>
+            <tr><th>Materiale</th><th>Descrizione</th><th>Divisione</th><th>Magazzino</th><th>Giacenza</th><th>Ubicazione</th></tr>
           </thead>
-          <tbody id="storicoTbody"></tbody>
+          <tbody id="gzTbody"></tbody>
         </table>
       </div>
+    </section>
 
-      <div class="page-head" style="margin-top:34px;">
+    <!-- ===== CONTA ===== -->
+    <section class="screen" id="screen-conta">
+      <div class="page-head">
         <div>
-          <h2 style="font-size:1.05rem;">Pulizia storico</h2>
-          <p>Elimina dal database i prelievi già esportati prima di una certa data (restano comunque nei file già scaricati). Utile per mantenere l'app veloce nel lungo periodo.</p>
+          <h2>Conta</h2>
+          <p>Scegli cosa contare (tutti i filtri sono facoltativi), poi scorri le righe una alla volta in ordine di ubicazione.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="btnLockConta" title="Richiede di nuovo il codice per entrare in Conta, Inventario e Importa dati">Blocca</button>
         </div>
       </div>
-      <div class="filters-bar">
-        <div class="field"><label>Elimina esportati prima del</label><input class="input" id="pulisciData" type="date"></div>
-        <button class="btn btn-danger" id="btnPulisciStorico">Elimina prelievi esportati precedenti</button>
+
+      <div id="contaSetup">
+        <div class="card ct-setup">
+          <div class="ct-filters">
+            <div class="field"><label>Divisione</label><select class="input" id="ctDiv"><option value="">Tutte le divisioni</option></select></div>
+            <div class="field"><label>Magazzino</label><select class="input" id="ctMag"><option value="">Tutti i magazzini</option></select></div>
+            <div class="field"><label>Ubicazione (anche solo una parte, es. A-01)</label><input class="input" id="ctUbi" type="text" list="ctUbiList" placeholder="Tutte le ubicazioni" autocomplete="off"><datalist id="ctUbiList"></datalist></div>
+            <div class="field"><label>Righe da includere</label>
+              <select class="input" id="ctScope">
+                <option value="da">Solo da contare</option>
+                <option value="tutte">Tutte (anche già contate)</option>
+                <option value="ricontrollo">Solo da ricontrollare</option>
+              </select>
+            </div>
+          </div>
+          <p class="result-count" id="ctPreview" style="margin:14px 0;"></p>
+          <button class="btn btn-primary ct-start" id="btnCtStart" type="button">Inizia a contare</button>
+        </div>
+      </div>
+
+      <div id="contaRun" hidden>
+        <div class="ct-top">
+          <span id="ctProg"></span>
+          <div class="ct-bar"><i id="ctBar"></i></div>
+          <button class="btn btn-sm" type="button" id="btnCtStop">Cambia filtri</button>
+        </div>
+        <div class="ct-card" id="ctCard"></div>
       </div>
     </section>
 
@@ -652,33 +615,47 @@
       <div class="page-head">
         <div>
           <h2>Inventario</h2>
-          <p>Consulta e correggi quantità, ubicazione e note. Con "Esporta inventario" scarichi il file con le stesse colonne del tuo Excel.</p>
+          <p>Inserisci la quantità fisica contata, le note e l'ubicazione. L'export riporta anche la differenza rispetto alla giacenza SAP.</p>
         </div>
         <div class="head-actions">
-          <div class="field" style="min-width:150px;"><label>Soglia predefinita</label><input class="input" id="fldSoglia" title="Vale per tutti i materiali senza una soglia propria (colonna Soglia)" type="number" min="0" style="width:110px;"></div>
           <button class="btn btn-primary" id="btnExportInventario">Esporta inventario</button>
-          <button class="btn" id="btnLockInventario" title="Richiede di nuovo il codice per entrare nell'Inventario">Blocca</button>
+          <button class="btn" id="btnLockInventario" title="Richiede di nuovo il codice per entrare in Conta, Inventario e Importa dati">Blocca</button>
         </div>
       </div>
+
+      <details class="settings-box">
+        <summary>Soglie e ricontrollo</summary>
+        <div class="settings-fields">
+          <div class="field"><label>Soglia scorta bassa (per tutti)</label><input class="input" id="fldSoglia" title="Vale per tutti i materiali senza una soglia propria (colonna Soglia)" type="text" inputmode="decimal" placeholder="5"></div>
+          <div class="field"><label>Ricontrolla se la differenza supera</label><input class="input" id="fldSogliaRic" title="Se la differenza tra fisica e SAP supera questo numero di pezzi la riga viene segnata da sola come da ricontrollare. Vuoto = nessuna segnalazione automatica." type="text" inputmode="decimal" placeholder="vuoto = no"></div>
+        </div>
+        <p class="list-note" style="margin:8px 0 0;">La soglia di ogni singolo materiale si cambia toccando la sua cella "Soglia" (vuota = usa quella per tutti; 0 = nessun avviso).</p>
+      </details>
 
       <div class="stat-row" id="inventarioStats"></div>
 
       <div class="search-row">
-        <input class="input" id="invSearchInput" type="text" placeholder="Cerca per materiale, descrizione, ubicazione o note…">
+        <input class="input" id="invSearchInput" type="text" placeholder="Cerca per codice, descrizione, ubicazione o note…" autocomplete="off">
         <select class="input" id="invFilterStato">
-          <option value="">Tutti gli stati</option>
-          <option value="ok">Scorta regolare</option>
-          <option value="bassa">Scorta bassa</option>
-          <option value="esaurito">Esaurito</option>
+          <option value="">Tutte le righe</option>
+          <option value="da">Da contare</option>
+          <option value="contate">Già contate</option>
+          <option value="diff">Con differenze</option>
+          <option value="ricontrolla">Da ricontrollare</option>
+          <option value="bassa">Scorta bassa o esaurita</option>
+          <option value="esaurito">Solo esaurite</option>
         </select>
+        <select class="input" id="invDiv"><option value="">Tutte le divisioni</option></select>
+        <select class="input" id="invMag"><option value="">Tutti i magazzini</option></select>
       </div>
+      <p class="result-count" id="invCount"></p>
 
       <div class="table-wrap cards-wrap">
         <table class="dt cards">
           <thead>
             <tr>
-              <th>Materiale</th><th>Descrizione</th><th>Divisione</th><th>Magazzino</th><th>U.M.</th>
-              <th>Quantità</th><th>Soglia</th><th>Ubicazione</th><th>Note</th>
+              <th>Materiale</th><th>Descrizione</th><th>Divisione</th><th>Magazzino</th>
+              <th>Giacenza SAP</th><th>Quantità fisica</th><th>Differenza</th><th>Soglia</th><th>Ubicazione</th><th>Note</th><th></th>
             </tr>
           </thead>
           <tbody id="inventarioTbody"></tbody>
@@ -691,7 +668,7 @@
       <div class="page-head">
         <div>
           <h2>Importa dati</h2>
-          <p>Carica il file Excel per aggiornare l'inventario: l'export SAP oppure il file di lavoro con ubicazioni e note.</p>
+          <p>Carica il file Excel per aggiornare la giacenza: l'export SAP oppure il file di lavoro con quantità fisica, ubicazioni, note e soglie.</p>
         </div>
         <div class="head-actions">
           <button class="btn" id="btnLockImporta" title="Richiede di nuovo il codice per entrare in Inventario e Importa dati">Blocca</button>
@@ -702,15 +679,15 @@
 
       <div class="flow-note">
         <b>Come funziona lo scambio con il tuo Excel.</b>
-        Le quantità (colonna <i>Utilizz. liber.</i>) vengono sempre prese dal file. Ubicazione e note vengono lette dal file solo se la cella è compilata: una cella vuota non cancella quello che hai scritto nell'app.
-        Per portare sul PC le note scritte nell'app usa <b>Inventario → Esporta inventario</b>.
+        La giacenza SAP (colonna <i>Utilizz. liber.</i>) viene sempre presa dal file. Quantità fisica, ubicazione, note, soglia e "Da ricontrollare" vengono lette dal file solo se la cella è compilata: una cella vuota non cancella quello che hai inserito nell'app. La colonna <i>Differenza</i> la calcola l'app e in importazione viene ignorata.
+        Per portare sul PC conteggi, ubicazioni e note usa <b>Inventario → Esporta inventario</b>.
       </div>
 
       <div class="import-drop">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M12 3v12" stroke="var(--ink-faint)" stroke-width="2" stroke-linecap="round"/><path d="M7 10l5 5 5-5" stroke="var(--ink-faint)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="var(--ink-faint)" stroke-width="2" stroke-linecap="round"/></svg>
         <div><b>Trascina qui il file Excel</b> oppure</div>
         <input type="file" id="fileInput" accept=".xlsx,.xls" style="margin-top:14px;">
-        <div class="import-preview-note">Colonne riconosciute: Divisione, Materiale, Descrizione materiale, Magazzino, Unità misura di base, Utilizz. liber., Ubicazione, Note, Soglia<br>(obbligatorie solo Materiale e Utilizz. liber.)</div>
+        <div class="import-preview-note">Colonne riconosciute: Divisione, Materiale, Descrizione materiale, Magazzino, Unità misura di base, Utilizz. liber., Giacenza fisica, Da ricontrollare, Ubicazione, Note, Soglia<br>(obbligatorie solo Materiale e Utilizz. liber.)</div>
       </div>
 
       <div id="importPreviewArea"></div>
@@ -719,12 +696,6 @@
   </main>
 </div>
 
-<!-- carrello su telefono/tablet: barra fissa + pannello a scorrimento dal basso -->
-<button class="cart-bar" id="cartBar" type="button" hidden>
-  <span class="cart-bar-l"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 6h15l-1.5 9h-12L6 6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 6L5 3H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9.5" cy="20" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20" r="1.4" fill="currentColor"/></svg> Carrello prelievo <span class="cart-bar-n" id="cartBarN">0</span></span>
-  <span class="cart-bar-r">Apri e conferma &rsaquo;</span>
-</button>
-<div class="cart-backdrop" id="cartBackdrop"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 <div id="modalRoot"></div>
 
@@ -859,7 +830,7 @@
   var SALT = 'magazzino-pin:';
   var HASH_PIN = '7abe48a9ada0095f6d3f4bb8e58d7e9f92d382177e0039a5d7dd63a7d5e2e0fd';   // accesso all'app
   var HASH_INV = 'e9345af106041b76b045d2f58dc577f37e274dc2050b88f05c53d0698d51c6d0';   // area Inventario
-  var PROTECTED_SCREENS = ['inventario', 'importa'];   // stesso codice, si sblocca una volta per entrambe
+  var PROTECTED_SCREENS = ['conta', 'inventario', 'importa'];   // stesso codice, si sblocca una volta per entrambe
   var PIN_KEY = 'magazzino_unlocked_v1', INV_KEY = 'magazzino_inv_unlocked_v1';
   var invUnlockedMem = false;
 
@@ -885,15 +856,11 @@
   var dbNS = null;
   var N_BUCKETS = 32;               // l'inventario è salvato in 32 documenti ("blocchi"): pochissime letture per ogni apertura
   var chunks = {};                  // docId blocco -> { itemId: item }
-  var inventario = new Map();       // itemId -> item
-  var prelievi = new Map();         // prelievi caricati (recenti + da esportare)
-  var prelieviRecent = new Map(), prelieviPending = new Map();
-  var pendingLoaded = false, storicoSubscribed = false;
-  var PRELIEVI_LIMIT = 300;
-  var settings = { sogliaScortaBassa: 5, ultimoImport: null, righeImportate: 0 };
-  var cart = [];                    // {itemId, materiale, descrizione, divisione, magazzino, um, ubicazione, quantita, note}
-  var currentScreen = 'preleva';
+  var inventario = new Map();       // itemId -> item  { materiale, divisione, magazzino, descrizione, um, quantita (SAP), quantitaFisica, soglia, ricontrollo, ubicazione, note, ... }
+  var settings = { sogliaScortaBassa: 5, sogliaRicontrollo: 0, ultimoImport: null, righeImportate: 0 };
+  var currentScreen = 'giacenza';
   var dbAvailable = false;
+  var LIST_LIMIT = 1500;            // righe mostrate al massimo in un elenco (oltre: si restringe la ricerca)
 
   function bucketOf(id){
     var h = 5381;
@@ -961,8 +928,8 @@
   function startApp(){
     initNav();
     setSyncStatus('connecting');
-    initPreleva();
-    initStorico();
+    initGiacenza();
+    initConta();
     initInventario();
     initImporta();
     connectDb();
@@ -972,11 +939,9 @@
     currentScreen = scr;
     document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-screen') === scr); });
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', s.id === 'screen-' + scr); });
-    if (scr === 'storico'){ subscribePrelievi(); renderStorico(); }
+    if (scr === 'giacenza') renderGiacenza();
+    if (scr === 'conta') renderConta();
     if (scr === 'inventario') renderInventario();
-    if (scr === 'preleva') renderPreleva();
-    setCartOpen(false);
-    updateCartBar();
     var main = document.querySelector('.main');
     if (main) main.scrollTop = 0;
   }
@@ -994,8 +959,22 @@
     });
   }
 
+  // stato della sincronizzazione (in alto su telefono, in basso nel menu su schermi grandi)
+  function setSyncStatus(state){
+    ['', 'M'].forEach(function(sfx){
+      var dot = document.getElementById('syncDot' + sfx);
+      var label = document.getElementById('syncLabel' + sfx);
+      dot.className = 'sync-dot';
+      if (state === 'ok'){ dot.classList.add('ok'); label.textContent = 'Sincronizzato'; }
+      else if (state === 'pending'){ dot.classList.add('warn'); label.textContent = 'Da sincronizzare…'; }
+      else if (state === 'bad'){ dot.classList.add('bad'); label.textContent = 'Database non disponibile'; }
+      else if (state === 'offline'){ dot.classList.add('warn'); label.textContent = 'Offline — salvo sul dispositivo'; }
+      else { label.textContent = 'Connessione…'; }
+    });
+  }
+
   function askInventarioPin(onOk){
-    var html = '<h3>Area protetta</h3><p class="sub">Inserisci il codice per accedere a Inventario e Importa dati.</p>' +
+    var html = '<h3>Area protetta</h3><p class="sub">Inserisci il codice per accedere a Conta, Inventario e Importa dati.</p>' +
       '<div class="modal-fields"><div class="field"><label>Codice</label><input class="input" id="invPinInput" type="password" autocomplete="off" placeholder="Codice Inventario"></div>' +
       '<div class="pin-error" id="invPinError"></div></div>' +
       '<div class="modal-actions"><button class="btn" id="invPinCancel">Annulla</button><button class="btn btn-primary" id="invPinOk">Sblocca</button></div>';
@@ -1015,36 +994,11 @@
     input.focus();
   }
 
-  function setSyncStatus(state){
-    ['', 'M'].forEach(function(sfx){
-      var dot = document.getElementById('syncDot' + sfx);
-      var label = document.getElementById('syncLabel' + sfx);
-      dot.className = 'sync-dot';
-      if (state === 'ok'){ dot.classList.add('ok'); label.textContent = 'Sincronizzato'; }
-      else if (state === 'bad'){ dot.classList.add('bad'); label.textContent = 'Database non disponibile'; }
-      else if (state === 'offline'){ dot.classList.add('bad'); label.textContent = 'Offline — riconnessione…'; }
-      else { label.textContent = 'Connessione…'; }
-    });
-  }
-
-  /* carrello a scorrimento (telefono/tablet): su schermi larghi il pannello resta fisso a lato */
-  function setCartOpen(open){
-    document.getElementById('cartPanel').classList.toggle('open', open);
-    document.getElementById('cartBackdrop').classList.toggle('show', open);
-    document.body.classList.toggle('sheet-open', open);
-  }
-  function updateCartBar(){
-    var n = cart.length;
-    document.getElementById('cartBar').hidden = !(n > 0 && currentScreen === 'preleva');
-    document.getElementById('cartBarN').textContent = n;
-    if (n === 0) setCartOpen(false);
-  }
-
   /* ============ DB CONNECT (Firebase / Firestore) ============ */
   function dbFail(msg){
     setSyncStatus('bad');
     toast(msg, 'err');
-    renderPreleva();
+    renderGiacenza();
   }
   function connectDb(){
     var cfg = window.FIREBASE_CONFIG;
@@ -1065,10 +1019,17 @@
       dbFail('Errore di inizializzazione del database.');
       return;
     }
+    // Uso senza rete: i dati restano sul dispositivo e le modifiche fatte offline partono da sole quando torna il segnale.
+    // Se il browser non lo permette (es. navigazione privata) l'app funziona comunque, solo con la rete.
+    try {
+      if (typeof dbNS.enablePersistence === 'function'){
+        dbNS.enablePersistence({ synchronizeTabs: true }).catch(function(err){ console.warn('persistenza offline non disponibile', err && err.code); });
+      }
+    } catch(e){ console.warn('persistenza offline non disponibile', e); }
     dbAvailable = true;
     subscribeSettings();
     subscribeInventario();
-    renderPreleva();
+    renderGiacenza();
   }
 
   function dbError(err){
@@ -1086,20 +1047,22 @@
       if (snapExists(snap)){
         var d = snap.data();
         settings.sogliaScortaBassa = (typeof d.sogliaScortaBassa === 'number') ? d.sogliaScortaBassa : 5;
+        settings.sogliaRicontrollo = (typeof d.sogliaRicontrollo === 'number') ? d.sogliaRicontrollo : 0;
         settings.ultimoImport = d.ultimoImport || null;
         settings.righeImportate = d.righeImportate || 0;
       }
-      var f = document.getElementById('fldSoglia');
-      if (f && document.activeElement !== f) f.value = settings.sogliaScortaBassa;
+      var f1 = document.getElementById('fldSoglia'), f2 = document.getElementById('fldSogliaRic');
+      if (f1 && document.activeElement !== f1) f1.value = settings.sogliaScortaBassa;
+      if (f2 && document.activeElement !== f2) f2.value = settings.sogliaRicontrollo || '';
       renderUltimoImportInfo();
-      if (currentScreen === 'inventario') renderInventario();
-      if (currentScreen === 'preleva') renderPreleva();
+      scheduleRender();
     }, dbError);
   }
 
   var scheduleRender = debounce(function(){
     populateFilters();
-    if (currentScreen === 'preleva') renderPreleva();
+    if (currentScreen === 'giacenza') renderGiacenza();
+    if (currentScreen === 'conta') renderConta();
     if (currentScreen === 'inventario') renderInventario();
   }, 80);
 
@@ -1114,38 +1077,48 @@
     scheduleRender();
   }
 
+  var offlineTimer = null;
   function subscribeInventario(){
-    dbNS.collection('inv').onSnapshot(function(snap){
+    // includeMetadataChanges: serve per sapere se i dati vengono dal server o dal dispositivo, e se ci sono modifiche in attesa
+    dbNS.collection('inv').onSnapshot({ includeMetadataChanges: true }, function(snap){
       chunks = {};
       snap.docs.forEach(function(d){
         var data = d.data();
         chunks[d.id] = (data && data.items) || {};
       });
       rebuildInventario();
-      if (snap.metadata && snap.metadata.fromCache) setSyncStatus('offline'); else setSyncStatus('ok');
+      var md = snap.metadata || {};
+      clearTimeout(offlineTimer);
+      if (md.fromCache){
+        // può essere solo la prima lettura dal dispositivo: aspetto un attimo prima di dichiararmi offline
+        offlineTimer = setTimeout(function(){ setSyncStatus('offline'); }, 2500);
+      } else if (md.hasPendingWrites){
+        setSyncStatus('pending');
+      } else {
+        setSyncStatus('ok');
+      }
     }, dbError);
   }
 
-  function subscribePrelievi(){
-    if (!dbAvailable || storicoSubscribed) return;
-    storicoSubscribed = true;
-    dbNS.collection('prelievi').orderBy('dataOra', 'desc').limit(PRELIEVI_LIMIT).onSnapshot(function(snap){
-      prelieviRecent.clear();
-      snap.docs.forEach(function(d){ prelieviRecent.set(d.id, Object.assign({ id: d.id }, d.data())); });
-      mergePrelievi();
-    }, dbError);
-    dbNS.collection('prelievi').where('esportato', '==', false).limit(2000).onSnapshot(function(snap){
-      prelieviPending.clear();
-      snap.docs.forEach(function(d){ prelieviPending.set(d.id, Object.assign({ id: d.id }, d.data())); });
-      pendingLoaded = true;
-      mergePrelievi();
-    }, dbError);
-  }
-  function mergePrelievi(){
-    prelievi.clear();
-    prelieviRecent.forEach(function(v, k){ prelievi.set(k, v); });
-    prelieviPending.forEach(function(v, k){ prelievi.set(k, v); });
-    if (currentScreen === 'storico') renderStorico();
+  /* Modifica di singoli campi di UNA riga (quantità fisica, note, ubicazione, soglia, ...).
+     Usa un aggiornamento "per campo" invece di leggere-e-riscrivere il blocco: così due postazioni che
+     modificano righe o campi diversi non si intralciano e, soprattutto, funziona anche senza rete
+     (la modifica compare subito e viene inviata da sola quando torna il segnale).
+     Non aspetta la risposta del server: l'interfaccia si aggiorna subito. */
+  function saveItemFields(itemId, fields){
+    var FP = window.firebase && window.firebase.firestore && window.firebase.firestore.FieldPath;
+    var ref = dbNS.collection('inv').doc(bucketDocId(bucketOf(itemId)));
+    var args = [];
+    Object.keys(fields).forEach(function(k){
+      args.push(new FP('items', itemId, k), fields[k]);
+    });
+    args.push(new FP('items', itemId, 'aggiornatoIl'), todayISO());
+    var p = ref.update.apply(ref, args);
+    p.catch(function(err){
+      console.error(err);
+      toast('Modifica non salvata' + errMsg(err), 'err');
+    });
+    return p;
   }
 
   /* Scrittura sull'inventario: ogni modifica è una transazione sui blocchi interessati,
@@ -1171,12 +1144,29 @@
     });
   }
 
-  /* ============ STOCK STATUS ============ */
-  // soglia del singolo materiale, se impostata; altrimenti quella predefinita valida per tutti
+  /* ============ FUNZIONI COMUNI ============ */
+  function matOf(x){ return (x && (x.materiale || x.catFS)) || ''; }
+  function isCounted(it){ return !!it && typeof it.quantitaFisica === 'number' && isFinite(it.quantitaFisica); }
+  function isFlagged(it){ return !!it && it.ricontrollo === true; }
+  // differenza = quantità fisica - giacenza SAP (vuota finché la riga non è stata contata)
+  function diffOf(it){ return isCounted(it) ? round3(it.quantitaFisica - (Number(it.quantita) || 0)) : null; }
+  function fmtDiff(d){ return d === null ? '' : (d > 0 ? '+' : '') + fmtNum(d); }
+  function diffCell(d){
+    if (d === null) return '<span class="cell-muted">—</span>';
+    if (d > 0) return '<span class="diff-pos">' + fmtDiff(d) + '</span>';
+    if (d < 0) return '<span class="diff-neg">' + fmtDiff(d) + '</span>';
+    return '<span class="diff-zero">0</span>';
+  }
+  function emptyRow(cols, title, sub){
+    return '<tr><td colspan="' + cols + '"><div class="empty-state"><b>' + title + '</b>' + (sub || '') + '</div></td></tr>';
+  }
+
+  /* ---- scorta bassa: soglia del singolo materiale, se impostata; altrimenti quella predefinita ---- */
   function itemThreshold(item){
     var t = item ? item.soglia : null;
     return (typeof t === 'number' && isFinite(t) && t >= 0) ? t : (settings.sogliaScortaBassa || 0);
   }
+  // 'esaurito' (giacenza SAP <= 0), 'bassa' (<= soglia), 'ok'
   function stockStatus(item){
     var qty = Number(item.quantita) || 0;
     if (qty <= 0) return 'esaurito';
@@ -1187,576 +1177,163 @@
     var st = stockStatus(item);
     if (st === 'esaurito') return '<span class="badge critical">Esaurito</span>';
     if (st === 'bassa') return '<span class="badge warn">Scorta bassa</span>';
-    return '<span class="badge good">Regolare</span>';
-  }
-  function matOf(x){ return (x && (x.materiale || x.catFS)) || ''; }
-
-  /* ============ PRELEVA SCREEN ============ */
-  function initPreleva(){
-    document.getElementById('searchInput').addEventListener('input', debounce(renderPreleva, 80));
-    document.getElementById('filterDivisione').addEventListener('change', renderPreleva);
-    document.getElementById('filterMagazzino').addEventListener('change', renderPreleva);
-    document.getElementById('btnConfermaPrelievo').addEventListener('click', confermaPrelievo);
-    document.getElementById('cartBar').addEventListener('click', function(){ setCartOpen(true); });
-    document.getElementById('btnCartClose').addEventListener('click', function(){ setCartOpen(false); });
-    document.getElementById('cartBackdrop').addEventListener('click', function(){ setCartOpen(false); });
-    // tasto "Vai/Fatto" del tastierino del telefono: passa al campo dopo, e sull'ultimo conferma il prelievo
-    var goNext = function(nextId){
-      return function(e){ if (e.key !== 'Enter') return; e.preventDefault(); var el = document.getElementById(nextId); if (el) el.focus(); };
-    };
-    document.getElementById('fldOperatore').addEventListener('keydown', goNext('fldOdl'));
-    document.getElementById('fldOdl').addEventListener('keydown', goNext('fldMacchina'));
-    document.getElementById('fldMacchina').addEventListener('keydown', function(e){
-      if (e.key !== 'Enter') return; e.preventDefault(); document.getElementById('btnConfermaPrelievo').click();
-    });
-    renderCart();
+    return '';
   }
 
   function populateFilters(){
     var all = Array.from(inventario.values());
-    fillSelect('filterDivisione', uniqSorted(all.map(function(i){ return i.divisione; })), 'Tutte le divisioni');
-    fillSelect('filterMagazzino', uniqSorted(all.map(function(i){ return i.magazzino; })), 'Tutti i magazzini');
+    var divs = uniqSorted(all.map(function(i){ return i.divisione; }));
+    var mags = uniqSorted(all.map(function(i){ return i.magazzino; }));
+    fillSelect('gzDiv', divs, 'Tutte le divisioni');
+    fillSelect('invDiv', divs, 'Tutte le divisioni');
+    fillSelect('ctDiv', divs, 'Tutte le divisioni');
+    fillSelect('gzMag', mags, 'Tutti i magazzini');
+    fillSelect('invMag', mags, 'Tutti i magazzini');
+    fillSelect('ctMag', mags, 'Tutti i magazzini');
+    var ubs = uniqSorted(all.map(function(i){ return i.ubicazione; }));
+    var dl = document.getElementById('ctUbiList');
+    if (dl) dl.innerHTML = ubs.map(function(u){ return '<option value="' + esc(u) + '">'; }).join('');
   }
   function fillSelect(id, values, placeholder){
     var sel = document.getElementById(id);
+    if (!sel) return;
     var current = sel.value;
     sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>' +
       values.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('');
     if (values.indexOf(current) !== -1) sel.value = current;
   }
 
-  function filteredInventario(searchVal, divVal, magVal){
-    return Array.from(inventario.values()).filter(function(item){
-      if (divVal && item.divisione !== divVal) return false;
-      if (magVal && item.magazzino !== magVal) return false;
-      if (!searchVal || !String(searchVal).trim()) return true;
-      return matchTokens(matOf(item) + ' ' + (item.descrizione || ''), searchVal);
+  // ricerca: tutte le parole digitate devono comparire in codice, descrizione, ubicazione o note
+  function filterItems(q, div, mag, pred){
+    return Array.from(inventario.values()).filter(function(it){
+      if (div && it.divisione !== div) return false;
+      if (mag && it.magazzino !== mag) return false;
+      if (pred && !pred(it)) return false;
+      if (!q || !String(q).trim()) return true;
+      return matchTokens(matOf(it) + ' ' + (it.descrizione || '') + ' ' + (it.ubicazione || '') + ' ' + (it.note || ''), q);
     }).sort(cmpMateriale);
   }
 
-  var PRELEVA_LIMIT = 200, INV_LIMIT = 300;
+  /* ---- scrittura del conteggio ----
+     value = quantità fisica (null = togli il conteggio).
+     Se la riga era "da ricontrollare", il nuovo conteggio chiude la segnalazione; se invece la differenza supera la
+     soglia impostata in Inventario, la riga viene segnata da sola come "da ricontrollare". */
+  function savePhysical(itemId, value){
+    var item = inventario.get(itemId);
+    if (!item) return null;
+    var fields = { quantitaFisica: value };
+    var res = { value: value, diff: null, autoFlag: false, cleared: false };
+    if (value !== null){
+      res.diff = round3(value - (Number(item.quantita) || 0));
+      if (isFlagged(item)){ fields.ricontrollo = false; res.cleared = true; }
+      else if ((settings.sogliaRicontrollo || 0) > 0 && Math.abs(res.diff) > settings.sogliaRicontrollo){ fields.ricontrollo = true; res.autoFlag = true; }
+    }
+    saveItemFields(itemId, fields);
+    return res;
+  }
+  function countMessage(res){
+    if (!res) return '';
+    if (res.value === null) return 'Conteggio tolto';
+    return 'Quantità fisica salvata — ' + (res.diff === 0 ? 'nessuna differenza' : 'differenza ' + fmtDiff(res.diff)) +
+      (res.autoFlag ? ' · segnata da ricontrollare' : '') + (res.cleared ? ' · ricontrollo chiuso' : '');
+  }
+  function toggleFlag(itemId){
+    var item = inventario.get(itemId);
+    if (!item) return;
+    saveItemFields(itemId, { ricontrollo: !isFlagged(item) });
+  }
 
-  function renderPreleva(){
-    var tbody = document.getElementById('prelevaTbody');
+  /* ============ GIACENZA (consultazione) ============ */
+  function initGiacenza(){
+    document.getElementById('gzSearch').addEventListener('input', debounce(renderGiacenza, 80));
+    document.getElementById('gzStato').addEventListener('change', renderGiacenza);
+    document.getElementById('gzDiv').addEventListener('change', renderGiacenza);
+    document.getElementById('gzMag').addEventListener('change', renderGiacenza);
+  }
+
+  function renderGiacenza(){
+    var tbody = document.getElementById('gzTbody');
+    var countEl = document.getElementById('gzCount');
     if (!dbAvailable){
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><b>Database non connesso</b>Controlla la configurazione (file firebase-config.js) e la connessione internet.</div></td></tr>';
+      tbody.innerHTML = emptyRow(6, 'Database non connesso', 'Controlla la configurazione (file firebase-config.js) e la connessione internet.');
+      countEl.textContent = '';
       return;
     }
-    var q = document.getElementById('searchInput').value;
-    var div = document.getElementById('filterDivisione').value;
-    var mag = document.getElementById('filterMagazzino').value;
-    var rows = filteredInventario(q, div, mag);
-
-    if (!q.trim() && !div && !mag){
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state">' +
-        '<b>Inizia digitando un materiale o una descrizione</b>Oppure usa i filtri per divisione/magazzino.</div></td></tr>';
-      return;
-    }
+    var q = document.getElementById('gzSearch').value;
+    var stato = document.getElementById('gzStato').value;
+    var div = document.getElementById('gzDiv').value;
+    var mag = document.getElementById('gzMag').value;
+    var rows = filterItems(q, div, mag, function(it){
+      var st = stockStatus(it);
+      if (stato === 'bassa') return st !== 'ok';
+      if (stato === 'esaurito') return st === 'esaurito';
+      return true;
+    });
+    var all = Array.from(inventario.values());
+    var nBassa = all.filter(function(i){ return stockStatus(i) === 'bassa'; }).length;
+    var nEsaur = all.filter(function(i){ return stockStatus(i) === 'esaurito'; }).length;
+    var tot = ' · ' + nBassa + ' in scorta bassa · ' + nEsaur + ' esaurite';
     if (rows.length === 0){
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><b>Nessun risultato</b>Prova un altro termine di ricerca.</div></td></tr>';
+      tbody.innerHTML = inventario.size
+        ? emptyRow(6, 'Nessun risultato', 'Prova un altro termine di ricerca o cambia i filtri.')
+        : emptyRow(6, 'Giacenza vuota', 'Importa il file Excel dalla sezione "Importa dati".');
+      countEl.textContent = inventario.size ? '0 risultati' : '';
       return;
     }
+    var filtered = q.trim() || stato || div || mag;
+    countEl.textContent = (filtered ? rows.length + ' risultati su ' + inventario.size : inventario.size + ' righe') + (inventario.size ? tot : '');
     var total = rows.length;
-    rows = rows.slice(0, PRELEVA_LIMIT);
+    rows = rows.slice(0, LIST_LIMIT);
     tbody.innerHTML = rows.map(function(item){
       return '<tr>' +
         '<td class="mono c-mat">' + esc(matOf(item)) + '</td>' +
         '<td class="cell-desc c-desc">' + esc(item.descrizione) + (item.note ? ' <span class="note-icon" title="' + esc(item.note) + '">&#128221;</span><span class="m-note">' + esc(item.note) + '</span>' : '') + '</td>' +
         '<td class="cell-muted c-meta" data-label="Div.">' + esc(item.divisione) + '</td>' +
         '<td class="cell-muted c-meta" data-label="Mag.">' + esc(item.magazzino) + '</td>' +
-        '<td class="cell-muted c-meta" data-label="Ubic.">' + esc(item.ubicazione) + '</td>' +
-        '<td class="mono c-qty">' + fmtNum(item.quantita) + ' <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + '</td>' +
-        '<td class="c-act"><button class="btn btn-sm btn-primary" data-add="' + esc(item.id) + '">+ Aggiungi</button></td>' +
+        '<td class="mono c-qty"><b>' + fmtNum(item.quantita) + '</b> <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + '</td>' +
+        '<td class="c-edit c-info c-wide" data-label="Ubicazione">' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">—</span>') + '</td>' +
       '</tr>';
-    }).join('') + (total > PRELEVA_LIMIT ? '<tr><td colspan="7" class="cell-muted">Mostrati i primi ' + PRELEVA_LIMIT + ' di ' + total + ' risultati: restringi la ricerca.</td></tr>' : '');
-    tbody.querySelectorAll('[data-add]').forEach(function(btn){
-      btn.addEventListener('click', function(){ openAddToCartModal(btn.getAttribute('data-add')); });
-    });
+    }).join('') + (total > LIST_LIMIT ? '<tr><td colspan="6" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
   }
 
-  function cartQtyFor(itemId){
-    return cart.filter(function(l){ return l.itemId === itemId; }).reduce(function(s, l){ return s + l.quantita; }, 0);
-  }
-
-  function openAddToCartModal(itemId){
-    var item = inventario.get(itemId);
-    if (!item) return;
-    var already = cartQtyFor(itemId);
-    var avail = round3(Number(item.quantita) - already);
-    var html =
-      '<h3>Aggiungi al prelievo</h3>' +
-      '<p class="sub mono">' + esc(matOf(item)) + ' &middot; ' + esc(item.descrizione) + '</p>' +
-      '<p class="sub">Div. ' + esc(item.divisione) + ' &middot; Mag. ' + esc(item.magazzino) + ' &middot; Ubicazione: ' + esc(item.ubicazione || '—') +
-        ' &middot; Disponibili: <b>' + fmtNum(avail) + ' ' + esc(item.um) + '</b>' + (already ? ' (già ' + fmtNum(already) + ' nel carrello)' : '') + '</p>' +
-      (item.note ? '<p class="sub">Nota: ' + esc(item.note) + '</p>' : '') +
-      '<div class="modal-fields">' +
-        '<div class="field"><label>Quantità da prelevare' + (item.um ? ' (' + esc(item.um) + ')' : '') + ' *</label><input class="input" id="modalQty" type="text" inputmode="decimal" enterkeyhint="done" value="1"></div>' +
-        '<div class="field"><label>Nota (opzionale)</label><textarea class="input" id="modalNote" placeholder="Annotazione per questa riga"></textarea></div>' +
-      '</div>' +
-      '<div class="modal-actions">' +
-        '<button class="btn" id="modalCancel">Annulla</button>' +
-        '<button class="btn btn-primary" id="modalConfirm">Aggiungi al carrello</button>' +
-      '</div>';
-    var overlay = openModal(html);
-    overlay.querySelector('#modalCancel').addEventListener('click', closeModal);
-    // sul tastierino numerico del telefono il tasto "Vai/Fatto" invia Enter: senza questo listener
-    // sembrava che il tasto non facesse nulla (il vero pulsante restava nascosto sotto la tastiera).
-    overlay.querySelector('#modalQty').addEventListener('keydown', function(e){
-      if (e.key === 'Enter'){ e.preventDefault(); overlay.querySelector('#modalConfirm').click(); }
-    });
-    overlay.querySelector('#modalConfirm').addEventListener('click', function(){
-      var qty = parseQty(overlay.querySelector('#modalQty').value);
-      if (qty !== null) qty = round3(qty);
-      var note = overlay.querySelector('#modalNote').value.trim();
-      if (qty === null || qty <= 0){ toast('Inserisci una quantità valida', 'err'); return; }
-      if (qty > avail + 1e-9){ toast('Quantità superiore alla disponibilità (' + fmtNum(avail) + ')', 'err'); return; }
-      var eraVuoto = cart.length === 0;
-      cart.push({
-        itemId: item.id, materiale: matOf(item), descrizione: item.descrizione || '',
-        divisione: item.divisione || '', magazzino: item.magazzino || '', um: item.um || '',
-        ubicazione: item.ubicazione || '', quantita: qty, note: note
-      });
-      renderCart();
-      closeModal();
-      toast('Aggiunto al carrello', 'ok');
-      // su telefono/tablet il carrello è un pannello a scorrimento: al primo articolo lo apriamo subito,
-      // così Operatore/ODL/Macchina si vedono senza dover cercare e toccare la barra in basso.
-      if (eraVuoto) setCartOpen(true);
-    });
-    // seleziona tutto il valore predefinito "1": chi digita subito il numero sul telefono lo sostituisce
-    // invece di ritrovarsi la cifra "incollata" dopo (es. "1" + "3" digitato = "13" invece di "3").
-    var qtyInput = overlay.querySelector('#modalQty');
-    qtyInput.focus();
-    qtyInput.select();
-  }
-
-  function renderCart(){
-    var wrap = document.getElementById('cartLines');
-    var countLabel = document.getElementById('cartCountLabel');
-    var badge = document.getElementById('cartBadge');
-    countLabel.textContent = cart.length;
-    if (cart.length > 0){ badge.hidden = false; badge.textContent = cart.length; } else { badge.hidden = true; }
-    updateCartBar();
-
-    if (cart.length === 0){
-      wrap.innerHTML = '<div class="cart-empty">Nessun articolo nel carrello.<br>Cerca un materiale e aggiungilo.</div>';
-      return;
-    }
-    wrap.innerHTML = cart.map(function(line, idx){
-      return '<div class="cart-line">' +
-        '<div class="cart-line-top">' +
-          '<div><div class="cart-line-cat">' + esc(line.materiale) + '</div><div class="cart-line-desc">' + esc(line.descrizione) + '</div></div>' +
-          '<button class="cart-remove" data-remove="' + idx + '" title="Rimuovi">&times;</button>' +
-        '</div>' +
-        '<div class="cart-line-meta">Qtà: <b class="mono">' + fmtNum(line.quantita) + '</b> ' + esc(line.um) + ' &middot; Mag. ' + esc(line.magazzino) + ' &middot; ' + esc(line.ubicazione || '—') + (line.note ? ' &middot; Nota: ' + esc(line.note) : '') + '</div>' +
-      '</div>';
-    }).join('');
-    wrap.querySelectorAll('[data-remove]').forEach(function(btn){
-      btn.addEventListener('click', function(){
-        cart.splice(parseInt(btn.getAttribute('data-remove'), 10), 1);
-        renderCart();
-      });
-    });
-  }
-
-  function confermaPrelievo(){
-    if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-    if (cart.length === 0){ toast('Il carrello è vuoto', 'err'); return; }
-    var operatore = document.getElementById('fldOperatore').value.trim();
-    var odl = document.getElementById('fldOdl').value.trim();
-    var macchina = document.getElementById('fldMacchina').value.trim();
-    if (!operatore || !odl || !macchina){
-      toast('Compila Operatore, ODL e Macchina', 'err');
-      return;
-    }
-    // totale per articolo (lo stesso articolo può comparire in più righe del carrello)
-    var totals = {};
-    cart.forEach(function(l){ totals[l.itemId] = round3((totals[l.itemId] || 0) + l.quantita); });
-    var ids = Object.keys(totals);
-    var btn = document.getElementById('btnConfermaPrelievo');
-    btn.disabled = true;
-
-    var righe = cart.map(function(l){
-      return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino,
-               um: l.um, ubicazione: l.ubicazione, quantita: l.quantita, note: l.note || '', itemId: l.itemId };
-    });
-    var now = todayISO();
-    var prelRef = dbNS.collection('prelievi').doc();
-
-    // Transazione: legge le quantità aggiornate, controlla la disponibilità, scala e registra il prelievo tutto insieme.
-    inventoryTransaction(ids.map(bucketOf), function(items, tx){
-      ids.forEach(function(id){
-        var it = items[bucketOf(id)][id];
-        var avail = it ? round3(Number(it.quantita) || 0) : 0;
-        if (!it || totals[id] > avail + 1e-9){
-          var e = new Error('stock'); e.code = 'stock'; e.itemId = id; e.avail = avail; throw e;
-        }
-        it.quantita = round3(avail - totals[id]);
-        it.aggiornatoIl = now;
-      });
-      tx.set(prelRef, { operatore: operatore, odl: odl, macchina: macchina, dataOra: now,
-                        righe: righe, esportato: false, dataEsportazione: null });
-    }).then(function(){
-      cart = [];
-      renderCart();
-      document.getElementById('fldOperatore').value = '';
-      document.getElementById('fldOdl').value = '';
-      document.getElementById('fldMacchina').value = '';
-      toast('Prelievo registrato correttamente', 'ok');
-    }).catch(function(err){
-      if (err && err.code === 'stock'){
-        var it = inventario.get(err.itemId);
-        toast('Disponibilità cambiata per ' + (it ? matOf(it) : 'un articolo') + ' (ora ' + fmtNum(err.avail) + '). Correggi la quantità e riprova.', 'err');
-      } else {
-        console.error(err);
-        toast('Errore durante la registrazione del prelievo: riprova.' + errMsg(err), 'err');
-      }
-    }).then(function(){
-      btn.disabled = false;
-    });
-  }
-
-  /* ============ STORICO SCREEN ============ */
-  function initStorico(){
-    document.getElementById('filtStoricoDa').addEventListener('change', renderStorico);
-    document.getElementById('filtStoricoA').addEventListener('change', renderStorico);
-    document.getElementById('filtStoricoOperatore').addEventListener('input', debounce(renderStorico, 120));
-    document.getElementById('filtStoricoOdl').addEventListener('input', debounce(renderStorico, 120));
-    document.getElementById('filtStoricoStato').addEventListener('change', renderStorico);
-    document.getElementById('btnResetFiltriStorico').addEventListener('click', function(){
-      document.getElementById('filtStoricoDa').value = '';
-      document.getElementById('filtStoricoA').value = '';
-      document.getElementById('filtStoricoOperatore').value = '';
-      document.getElementById('filtStoricoOdl').value = '';
-      document.getElementById('filtStoricoStato').value = '';
-      renderStorico();
-    });
-    document.getElementById('btnToggleFiltri').addEventListener('click', function(){
-      var open = document.getElementById('filtriStorico').classList.toggle('open');
-      this.setAttribute('aria-expanded', open ? 'true' : 'false');
-      this.innerHTML = open ? 'Nascondi filtri &#9652;' : 'Filtri e ricerca &#9662;';
-    });
-    document.getElementById('btnExportDaScaricare').addEventListener('click', exportDaScaricare);
-    document.getElementById('btnExportStorico').addEventListener('click', exportStoricoCompleto);
-    document.getElementById('btnPulisciStorico').addEventListener('click', pulisciStorico);
-  }
-
-  function filteredPrelievi(){
-    var da = document.getElementById('filtStoricoDa').value;
-    var a = document.getElementById('filtStoricoA').value;
-    var op = document.getElementById('filtStoricoOperatore').value.toLowerCase().trim();
-    var odl = document.getElementById('filtStoricoOdl').value.toLowerCase().trim();
-    var stato = document.getElementById('filtStoricoStato').value;
-
-    return Array.from(prelievi.values()).filter(function(p){
-      var d = p.dataOra ? p.dataOra.slice(0,10) : '';
-      if (da && d < da) return false;
-      if (a && d > a) return false;
-      if (op && !(p.operatore || '').toLowerCase().includes(op)) return false;
-      if (odl && !(p.odl || '').toLowerCase().includes(odl)) return false;
-      if (stato === 'si' && !p.esportato) return false;
-      if (stato === 'no' && p.esportato) return false;
-      return true;
-    }).sort(function(a,b){ return (b.dataOra||'').localeCompare(a.dataOra||''); });
-  }
-
-  function renderStorico(){
-    var all = Array.from(prelievi.values());
-    var daEsportare = all.filter(function(p){ return !p.esportato; }).length;
-    var statsEl = document.getElementById('storicoStats');
-    statsEl.innerHTML =
-      '<div class="stat-tile"><div class="n mono">' + all.length + '</div><div class="l">Prelievi caricati</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + daEsportare + '</div><div class="l">Da esportare su SAP</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + (all.length - daEsportare) + '</div><div class="l">Già esportati</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + all.reduce(function(s,p){ return s + (p.righe ? p.righe.length : 0); }, 0) + '</div><div class="l">Righe articolo totali</div></div>';
-    document.getElementById('storicoListNote').textContent = 'Sono caricati gli ultimi ' + PRELIEVI_LIMIT + ' prelievi più tutti quelli ancora da esportare. Per periodi più vecchi usa "Esporta storico completo".';
-
-    var tbody = document.getElementById('storicoTbody');
-    var rows = filteredPrelievi();
-    if (rows.length === 0){
-      tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><b>Nessun prelievo trovato</b>Modifica i filtri o registra un nuovo prelievo.</div></td></tr>';
-      return;
-    }
-    tbody.innerHTML = rows.map(function(p){
-      var nArt = p.righe ? p.righe.length : 0;
-      return '<tr class="row-clickable" data-row="' + esc(p.id) + '">' +
-        '<td class="mono c-mat">' + fmtDateTime(p.dataOra) + '</td>' +
-        '<td class="c-meta" data-label="Operatore">' + esc(p.operatore) + '</td>' +
-        '<td class="mono c-meta" data-label="ODL">' + esc(p.odl) + '</td>' +
-        '<td class="c-meta" data-label="Macchina">' + esc(p.macchina) + '</td>' +
-        '<td class="mono c-meta" data-label="Articoli">' + nArt + '</td>' +
-        '<td class="c-qty">' + (p.esportato ? '<span class="badge good">Esportato</span>' : '<span class="badge warn">Da esportare</span>') + '</td>' +
-        '<td class="c-act">' +
-          '<button class="btn btn-sm" type="button">Dettaglio</button>' +
-          '<button class="btn btn-sm btn-danger row-action" type="button" data-elimina="' + esc(p.id) + '">Elimina</button>' +
-        '</td>' +
-      '</tr>';
-    }).join('');
-    // tutta la riga/scheda è cliccabile (non solo il piccolo pulsante Dettaglio, più facile da toccare sul telefono)
-    tbody.querySelectorAll('[data-row]').forEach(function(row){
-      row.addEventListener('click', function(){ showPrelievoDetail(row.getAttribute('data-row')); });
-    });
-    // pulsante Elimina direttamente in elenco: non serve aprire il dettaglio per cancellare un prelievo
-    tbody.querySelectorAll('[data-elimina]').forEach(function(btn){
-      btn.addEventListener('click', function(e){
-        e.stopPropagation();
-        eliminaPrelievo(btn.getAttribute('data-elimina'));
-      });
-    });
-  }
-
-  function showPrelievoDetail(id){
-    var p = prelievi.get(id);
-    if (!p) return;
-    var righe = p.righe || [];
-    var soloUnaRiga = righe.length <= 1;
-    var html = '<h3>Prelievo del ' + fmtDateTime(p.dataOra) + '</h3>' +
-      '<p class="sub">Operatore: <b>' + esc(p.operatore) + '</b> &middot; ODL: <b>' + esc(p.odl) + '</b> &middot; Macchina: <b>' + esc(p.macchina) + '</b></p>' +
-      (soloUnaRiga ? '' : '<p class="list-note">Ogni materiale si può togliere singolarmente (ad es. se uno va scaricato su SAP e un altro va rimesso a magazzino).</p>') +
-      '<div class="table-wrap" style="margin-bottom:16px;"><table class="dt"><thead><tr><th>Materiale</th><th>Descrizione</th><th>Qtà</th><th>Ubicazione</th><th>Nota</th><th></th></tr></thead><tbody>' +
-      righe.map(function(r, idx){
-        return '<tr><td class="mono">' + esc(matOf(r)) + '</td><td>' + esc(r.descrizione) + '</td><td class="mono">' + fmtNum(r.quantita) + ' ' + esc(r.um || '') + '</td><td>' + esc(r.ubicazione) + '</td><td>' + esc(r.note || '') +
-          '</td><td><button class="btn btn-sm btn-danger" type="button" data-idx="' + idx + '">Togli</button></td></tr>';
-      }).join('') +
-      '</tbody></table></div>' +
-      '<div class="modal-actions"><button class="btn btn-danger" id="btnEliminaPrelievo" style="margin-right:auto;">Elimina tutto il prelievo</button><button class="btn btn-primary" id="modalClose">Chiudi</button></div>';
-    var overlay = openModal(html);
-    overlay.querySelector('.modal').style.width = 'min(680px, 100%)';
-    overlay.querySelector('#modalClose').addEventListener('click', closeModal);
-    overlay.querySelector('#btnEliminaPrelievo').addEventListener('click', function(){ eliminaPrelievo(id); });
-    overlay.querySelectorAll('[data-idx]').forEach(function(btn){
-      btn.addEventListener('click', function(){ eliminaRigaPrelievo(id, parseInt(btn.getAttribute('data-idx'), 10)); });
-    });
-  }
-
-  // Toglie UN solo materiale da un prelievo con più righe, ripristinandone la quantità in inventario
-  // (utile quando parte del prelievo va scaricata su SAP e parte va rimessa a magazzino).
-  function eliminaRigaPrelievo(prelievoId, idx){
-    var p = prelievi.get(prelievoId);
-    if (!p) return;
-    var righe = p.righe || [];
-    var riga = righe[idx];
-    if (!riga) return;
-    var esportato = !!p.esportato;
-    var nuoveRighe = righe.slice();
-    nuoveRighe.splice(idx, 1);
-    var ultimoRimasto = nuoveRighe.length === 0;
-    var testo = (esportato
-      ? 'Questo prelievo risulta già esportato su SAP: togliendo "' + matOf(riga) + '" la quantità NON torna automaticamente in inventario (correggila a mano se serve).'
-      : 'La quantità di "' + matOf(riga) + '" (' + fmtNum(riga.quantita) + ' ' + esc(riga.um || '') + ') tornerà disponibile in inventario.')
-      + (ultimoRimasto ? ' È l\'ultimo materiale rimasto: il prelievo verrà eliminato del tutto.' : ' Gli altri materiali del prelievo restano come sono.');
-    askConfirm('Togliere questo materiale dal prelievo?', testo, 'Togli', 'Annulla', function(){
-      if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-      var prelRef = dbNS.collection('prelievi').doc(prelievoId);
-      var nuovoDoc = Object.assign({}, p, { righe: nuoveRighe });
-      var okMsg = ultimoRimasto ? 'Prelievo eliminato' : 'Materiale tolto dal prelievo';
-      if (esportato){
-        // già esportato: si tocca solo il record, mai la quantità
-        (ultimoRimasto ? prelRef.delete() : prelRef.set(nuovoDoc)).then(function(){
-          closeModal();
-          toast(okMsg, 'ok');
-          // aggiornamento "ottimista" locale: non aspetta il giro di rete per mostrare subito il dettaglio corretto
-          if (!ultimoRimasto){ prelievi.set(prelievoId, nuovoDoc); showPrelievoDetail(prelievoId); }
-        }).catch(function(err){ console.error(err); toast('Operazione non riuscita: riprova' + errMsg(err), 'err'); });
-        return;
-      }
-      inventoryTransaction(riga.itemId ? [bucketOf(riga.itemId)] : [], function(items, tx){
-        if (riga.itemId){
-          var it = items[bucketOf(riga.itemId)][riga.itemId];
-          if (it){ it.quantita = round3((Number(it.quantita) || 0) + (Number(riga.quantita) || 0)); it.aggiornatoIl = todayISO(); }
-        }
-        if (ultimoRimasto) tx.delete(prelRef); else tx.set(prelRef, nuovoDoc);
-      }).then(function(){
-        closeModal();
-        toast(okMsg + ' e quantità ripristinata', 'ok');
-        if (!ultimoRimasto){ prelievi.set(prelievoId, nuovoDoc); showPrelievoDetail(prelievoId); }
-      }).catch(function(err){
-        console.error(err);
-        toast('Operazione non riuscita: riprova' + errMsg(err), 'err');
-      });
-    });
-  }
-
-  function eliminaPrelievo(id){
-    var p = prelievi.get(id);
-    if (!p) return;
-    var righe = p.righe || [];
-    var esportato = !!p.esportato;
-    var testo = esportato
-      ? 'Questo prelievo risulta già esportato su SAP. Eliminandolo qui la quantità NON torna automaticamente in inventario (correggila a mano se serve). Eliminarlo comunque dallo storico?'
-      : 'Il prelievo verrà eliminato definitivamente e le quantità prelevate torneranno disponibili in inventario.';
-    askConfirm('Eliminare questo prelievo?', testo, 'Elimina', 'Annulla', function(){
-      if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-      var prelRef = dbNS.collection('prelievi').doc(id);
-      if (esportato){
-        prelRef.delete().then(function(){
-          toast('Prelievo eliminato dallo storico', 'ok');
-        }).catch(function(err){ console.error(err); toast('Eliminazione non riuscita: riprova' + errMsg(err), 'err'); });
-        return;
-      }
-      // somma le quantità da restituire per materiale (lo stesso materiale può comparire su più righe)
-      var totals = {};
-      righe.forEach(function(r){ if (r.itemId) totals[r.itemId] = round3((totals[r.itemId] || 0) + (Number(r.quantita) || 0)); });
-      var ids = Object.keys(totals);
-      var now = todayISO();
-      inventoryTransaction(ids.map(bucketOf), function(items, tx){
-        ids.forEach(function(itemId){
-          var it = items[bucketOf(itemId)][itemId];
-          if (it){ it.quantita = round3((Number(it.quantita) || 0) + totals[itemId]); it.aggiornatoIl = now; }
-          // se il materiale non è più in inventario (rimosso nel frattempo) la quantità di quella riga non viene ripristinata
-        });
-        tx.delete(prelRef);
-      }).then(function(){
-        toast('Prelievo eliminato e quantità ripristinate in inventario', 'ok');
-      }).catch(function(err){
-        console.error(err);
-        toast('Eliminazione non riuscita: riprova' + errMsg(err), 'err');
-      });
-    });
-  }
-
-  var PRELIEVI_COLS = ['Materiale', 'Descrizione Materiale', 'Quantità', 'Unità misura', 'Divisione', 'Magazzino',
-                       'Ubicazione', 'ODL', 'Macchina', 'Operatore', 'Note', 'Data/Ora', 'ID Prelievo'];
-
-  function buildPrelieviWorkbook(list){
-    var rows = [];
-    list.forEach(function(p){
-      (p.righe || []).forEach(function(r){
-        rows.push({
-          'Materiale': matOf(r), 'Descrizione Materiale': r.descrizione, 'Quantità': r.quantita,
-          'Unità misura': r.um || '', 'Divisione': r.divisione || '', 'Magazzino': r.magazzino || '',
-          'Ubicazione': r.ubicazione || '', 'ODL': p.odl, 'Macchina': p.macchina,
-          'Operatore': p.operatore, 'Note': r.note || '', 'Data/Ora': fmtDateTime(p.dataOra), 'ID Prelievo': p.id
-        });
-      });
-    });
-    var ws = XLSX.utils.json_to_sheet(rows, { header: PRELIEVI_COLS });
-    ws['!cols'] = [{wch:14},{wch:40},{wch:10},{wch:10},{wch:10},{wch:10},{wch:14},{wch:14},{wch:16},{wch:16},{wch:30},{wch:16},{wch:24}];
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Prelievi');
-    return XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-  }
-
-  // Download normale del browser (il file finisce nella cartella Download)
-  function downloadArray(filename, arr){
-    var blob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
-  }
-
-  function byDataAsc(x, y){ return (x.dataOra || '').localeCompare(y.dataOra || ''); }
-
-  function exportDaScaricare(){
-    if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-    if (!pendingLoaded){ toast('Caricamento in corso, riprova tra un istante', 'err'); return; }
-    var list = Array.from(prelieviPending.values()).sort(byDataAsc);
-    if (list.length === 0){ toast('Nessun prelievo da esportare', 'err'); return; }
-    var fname = 'Prelievi_da_scaricare_SAP_' + todayISO().slice(0,10) + '.xlsx';
-    downloadArray(fname, buildPrelieviWorkbook(list));
-    askConfirm('File scaricato?',
-      'Il file "' + fname + '" contiene ' + list.length + ' prelievi. Se si è scaricato correttamente, segnali come esportati: non verranno più riproposti nel prossimo export.',
-      'Sì, segna come esportati', 'No, lascia da esportare', function(){ markExported(list); });
-  }
-
-  function markExported(list){
-    var now = todayISO();
-    var chunksOf = [];
-    for (var i = 0; i < list.length; i += 400) chunksOf.push(list.slice(i, i + 400));
-    chunksOf.reduce(function(p, chunk){
-      return p.then(function(){
-        var b = dbNS.batch();
-        chunk.forEach(function(pr){ b.update(dbNS.collection('prelievi').doc(pr.id), { esportato: true, dataEsportazione: now }); });
-        return b.commit();
-      });
-    }, Promise.resolve()).then(function(){
-      toast(list.length + ' prelievi segnati come esportati', 'ok');
-    }).catch(function(err){
+  /* ============ INVENTARIO (conteggio, note, ubicazioni, soglie: area protetta) ============ */
+  function saveSettings(patch){
+    if (!dbAvailable) return;
+    Object.assign(settings, patch);
+    dbNS.doc('settings/app').set(Object.assign({}, settings)).catch(function(err){
       console.error(err);
-      toast('Non sono riuscito a segnare i prelievi come esportati: riprova.', 'err');
+      toast('Impostazione non salvata' + errMsg(err), 'err');
     });
   }
 
-  function fetchPrelievi(da, a){
-    var q = dbNS.collection('prelievi');
-    if (da) q = q.where('dataOra', '>=', da);
-    if (a) q = q.where('dataOra', '<=', a + 'T23:59:59.999Z');
-    q = q.orderBy('dataOra', 'asc');
-    return q.get().then(function(snap){
-      return snap.docs.map(function(d){ return Object.assign({ id: d.id }, d.data()); });
-    });
-  }
-
-  function exportStoricoCompleto(){
-    if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-    var da = document.getElementById('filtStoricoDa').value;
-    var a = document.getElementById('filtStoricoA').value;
-    fetchPrelievi(da, a).then(function(list){
-      if (list.length === 0){ toast('Nessun prelievo nel periodo selezionato', 'err'); return; }
-      var suffix = (da || a) ? (da || 'inizio') + '_' + (a || 'oggi') : 'completo';
-      downloadArray('Storico_Prelievi_' + suffix + '.xlsx', buildPrelieviWorkbook(list));
-      toast('Storico esportato (' + list.length + ' prelievi)', 'ok');
-    }).catch(function(err){
-      console.error(err);
-      toast('Esportazione non riuscita', 'err');
-    });
-  }
-
-  function pulisciStorico(){
-    if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
-    var dataLimite = document.getElementById('pulisciData').value;
-    if (!dataLimite){ toast('Seleziona una data limite', 'err'); return; }
-    dbNS.collection('prelievi').where('dataOra', '<', dataLimite).orderBy('dataOra', 'asc').get().then(function(snap){
-      var toDelete = snap.docs.filter(function(d){ return d.data().esportato === true; });
-      if (toDelete.length === 0){ toast('Nessun prelievo esportato da eliminare prima di quella data', 'err'); return; }
-      var html = '<h3>Confermi l\'eliminazione?</h3>' +
-        '<p class="sub">Stai per eliminare definitivamente ' + toDelete.length + ' prelievi già esportati precedenti al ' + fmtDate(dataLimite) + '. Restano comunque nei file Excel già scaricati in precedenza.</p>' +
-        '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-danger" id="mConfirm">Elimina definitivamente</button></div>';
-      var overlay = openModal(html);
-      overlay.querySelector('#mCancel').addEventListener('click', closeModal);
-      overlay.querySelector('#mConfirm').addEventListener('click', function(){
-        var parts = [];
-        for (var i = 0; i < toDelete.length; i += 400) parts.push(toDelete.slice(i, i + 400));
-        parts.reduce(function(p, part){
-          return p.then(function(){
-            var b = dbNS.batch();
-            part.forEach(function(d){ b.delete(d.ref || dbNS.collection('prelievi').doc(d.id)); });
-            return b.commit();
-          });
-        }, Promise.resolve()).then(function(){
-          closeModal();
-          toast(toDelete.length + ' prelievi eliminati', 'ok');
-        }).catch(function(err){
-          console.error(err);
-          toast('Eliminazione non riuscita' + errMsg(err), 'err');
-        });
-      });
-    }).catch(function(err){
-      console.error(err);
-      toast('Impossibile leggere lo storico', 'err');
-    });
-  }
-
-  /* ============ INVENTARIO SCREEN ============ */
   function initInventario(){
     document.getElementById('invSearchInput').addEventListener('input', debounce(renderInventario, 80));
     document.getElementById('invFilterStato').addEventListener('change', renderInventario);
+    document.getElementById('invDiv').addEventListener('change', renderInventario);
+    document.getElementById('invMag').addEventListener('change', renderInventario);
     document.getElementById('btnExportInventario').addEventListener('click', exportInventario);
     function lockAll(){
       setInvUnlocked(false);
-      showScreen('preleva');
-      toast('Inventario e Importa dati bloccati', 'ok');
+      showScreen('giacenza');
+      toast('Conta, Inventario e Importa dati bloccati', 'ok');
     }
     document.getElementById('btnLockInventario').addEventListener('click', lockAll);
     document.getElementById('btnLockImporta').addEventListener('click', lockAll);
+    document.getElementById('btnLockConta').addEventListener('click', lockAll);
     var soglia = document.getElementById('fldSoglia');
     soglia.addEventListener('change', function(){
-      var v = parseFloat(soglia.value);
-      if (isNaN(v) || v < 0) v = 0;
-      if (dbAvailable) dbNS.doc('settings/app').set(Object.assign({}, settings, { sogliaScortaBassa: v }));
+      var v = parseQty(soglia.value);
+      if (v === null || v < 0) v = 0;
+      saveSettings({ sogliaScortaBassa: round3(v) });
+      soglia.value = settings.sogliaScortaBassa;
+      scheduleRender();
+    });
+    var sogliaRic = document.getElementById('fldSogliaRic');
+    sogliaRic.addEventListener('change', function(){
+      var v = parseQty(sogliaRic.value);
+      if (v === null || v < 0) v = 0;
+      saveSettings({ sogliaRicontrollo: round3(v) });
+      sogliaRic.value = settings.sogliaRicontrollo || '';
     });
   }
 
@@ -1771,72 +1348,133 @@
   }
 
   function renderInventario(){
-    var statsEl = document.getElementById('inventarioStats');
     var all = Array.from(inventario.values());
-    var esauriti = all.filter(function(i){ return stockStatus(i) === 'esaurito'; }).length;
-    var bassi = all.filter(function(i){ return stockStatus(i) === 'bassa'; }).length;
-    statsEl.innerHTML =
+    var contate = all.filter(isCounted).length;
+    var conDiff = all.filter(function(i){ var d = diffOf(i); return d !== null && d !== 0; }).length;
+    var daRic = all.filter(isFlagged).length;
+    document.getElementById('inventarioStats').innerHTML =
       '<div class="stat-tile"><div class="n mono">' + all.length + '</div><div class="l">Righe a inventario</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + bassi + '</div><div class="l">In scorta bassa</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + esauriti + '</div><div class="l">Esauriti</div></div>' +
-      '<div class="stat-tile"><div class="n mono">' + uniqSorted(all.map(function(i){ return matOf(i); })).length + '</div><div class="l">Materiali distinti</div></div>';
+      '<div class="stat-tile"><div class="n mono">' + contate + '</div><div class="l">Già contate</div></div>' +
+      '<div class="stat-tile"><div class="n mono">' + (all.length - contate) + '</div><div class="l">Da contare</div></div>' +
+      '<div class="stat-tile"><div class="n mono">' + conDiff + '</div><div class="l">Con differenze</div></div>' +
+      '<div class="stat-tile"><div class="n mono">' + daRic + '</div><div class="l">Da ricontrollare</div></div>';
 
     var tbody = document.getElementById('inventarioTbody');
+    var countEl = document.getElementById('invCount');
     if (!dbAvailable){
-      tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><b>Database non connesso</b></div></td></tr>';
+      tbody.innerHTML = emptyRow(11, 'Database non connesso');
+      countEl.textContent = '';
       return;
     }
     var q = document.getElementById('invSearchInput').value;
     var stato = document.getElementById('invFilterStato').value;
-    var rows = all.filter(function(item){
-      if (stato && stockStatus(item) !== stato) return false;
-      if (!q.trim()) return true;
-      return matchTokens(matOf(item) + ' ' + (item.descrizione || '') + ' ' + (item.ubicazione || '') + ' ' + (item.note || ''), q);
-    }).sort(cmpMateriale);
-
+    var div = document.getElementById('invDiv').value;
+    var mag = document.getElementById('invMag').value;
+    var rows = filterItems(q, div, mag, function(it){
+      if (stato === 'da') return !isCounted(it);
+      if (stato === 'contate') return isCounted(it);
+      if (stato === 'diff'){ var d = diffOf(it); return d !== null && d !== 0; }
+      if (stato === 'ricontrolla') return isFlagged(it);
+      if (stato === 'bassa') return stockStatus(it) !== 'ok';
+      if (stato === 'esaurito') return stockStatus(it) === 'esaurito';
+      return true;
+    });
     if (rows.length === 0){
-      tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><b>' + (all.length ? 'Nessun risultato' : 'Inventario vuoto') + '</b>' + (all.length ? '' : 'Importa il file Excel dalla sezione "Importa dati".') + '</div></td></tr>';
+      tbody.innerHTML = all.length
+        ? emptyRow(11, 'Nessun risultato', 'Prova un altro termine di ricerca o cambia i filtri.')
+        : emptyRow(11, 'Inventario vuoto', 'Importa il file Excel dalla sezione "Importa dati".');
+      countEl.textContent = all.length ? '0 risultati' : '';
       return;
     }
+    var filtered = q.trim() || stato || div || mag;
+    countEl.textContent = filtered ? rows.length + ' risultati su ' + all.length : all.length + ' righe';
     var total = rows.length;
-    rows = rows.slice(0, INV_LIMIT);
+    rows = rows.slice(0, LIST_LIMIT);
     tbody.innerHTML = rows.map(function(item){
-      return '<tr data-row="' + esc(item.id) + '">' +
+      var id = esc(item.id);
+      var flagged = isFlagged(item);
+      return '<tr data-row="' + id + '"' + (flagged ? ' class="row-flag"' : '') + '>' +
         '<td class="mono c-mat">' + esc(matOf(item)) + '</td>' +
         '<td class="cell-desc c-desc">' + esc(item.descrizione) + '</td>' +
         '<td class="cell-muted c-meta" data-label="Divisione">' + esc(item.divisione) + '</td>' +
         '<td class="cell-muted c-meta" data-label="Magazzino">' + esc(item.magazzino) + '</td>' +
-        '<td class="cell-muted c-meta" data-label="U.M.">' + esc(item.um) + '</td>' +
-        '<td class="mono editable-cell c-qty" data-edit="quantita" data-id="' + esc(item.id) + '">' + fmtNum(item.quantita) + ' ' + stockBadge(item) + '</td>' +
-        '<td class="mono editable-cell c-edit" data-label="Soglia" data-edit="soglia" data-id="' + esc(item.id) + '">' + (typeof item.soglia === 'number' ? fmtNum(item.soglia) : '<span class="cell-muted">predef. ' + fmtNum(settings.sogliaScortaBassa) + '</span>') + '</td>' +
-        '<td class="editable-cell c-edit" data-label="Ubicazione" data-edit="ubicazione" data-id="' + esc(item.id) + '">' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">+ ubicazione</span>') + '</td>' +
-        '<td class="cell-note editable-cell c-edit c-wide" data-label="Note" data-edit="note" data-id="' + esc(item.id) + '">' + (item.note ? esc(item.note) : '<span class="cell-muted">+ nota</span>') + '</td>' +
+        '<td class="mono c-qty"><span class="m-only">SAP</span><b>' + fmtNum(item.quantita) + '</b> <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + '</td>' +
+        '<td class="mono editable-cell c-edit" data-label="Quantità fisica" data-edit="quantitaFisica" data-id="' + id + '">' + (isCounted(item) ? fmtNum(item.quantitaFisica) : '<span class="cell-muted">+ conteggio</span>') + '</td>' +
+        '<td class="mono c-edit c-info" data-label="Differenza">' + diffCell(diffOf(item)) + '</td>' +
+        '<td class="mono editable-cell c-edit" data-label="Soglia scorta" data-edit="soglia" data-id="' + id + '">' + (typeof item.soglia === 'number' ? fmtNum(item.soglia) : '<span class="cell-muted">predef. ' + fmtNum(settings.sogliaScortaBassa) + '</span>') + '</td>' +
+        '<td class="editable-cell c-edit" data-label="Ubicazione" data-edit="ubicazione" data-id="' + id + '">' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">+ ubicazione</span>') + '</td>' +
+        '<td class="cell-note editable-cell c-edit c-wide" data-label="Note" data-edit="note" data-id="' + id + '">' + (item.note ? esc(item.note) : '<span class="cell-muted">+ nota</span>') + '</td>' +
+        '<td class="c-act">' +
+          (isCounted(item) ? '' : '<button class="btn btn-sm" type="button" data-act="sap" data-id="' + id + '" title="Segna la quantità fisica uguale alla giacenza SAP">Uguale alla SAP</button>') +
+          '<button class="btn btn-sm' + (flagged ? ' flag-on' : '') + '" type="button" data-act="flag" data-id="' + id + '" title="Segna o togli \'da ricontrollare\'">&#9873; ' + (flagged ? 'Da ricontrollare' : 'Ricontrolla') + '</button>' +
+        '</td>' +
       '</tr>';
-    }).join('') + (total > INV_LIMIT ? '<tr><td colspan="9" class="cell-muted">Mostrate le prime ' + INV_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
+    }).join('') + (total > LIST_LIMIT ? '<tr><td colspan="11" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
     tbody.querySelectorAll('[data-edit]').forEach(function(cell){
       cell.addEventListener('click', function(){ openEditModal(cell.getAttribute('data-id'), cell.getAttribute('data-edit')); });
     });
+    tbody.querySelectorAll('[data-act]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var it = inventario.get(btn.getAttribute('data-id'));
+        if (!it) return;
+        if (btn.getAttribute('data-act') === 'sap'){
+          toast(countMessage(savePhysical(it.id, Number(it.quantita) || 0)), 'ok');
+        } else {
+          toggleFlag(it.id);
+        }
+      });
+    });
   }
 
-  // Esporta l'inventario con le STESSE colonne del file di lavoro, così si può rimettere sul PC
-  var INVENTARIO_COLS = ['Divisione', 'Materiale', 'Descrizione materiale', 'Magazzino', 'Unità misura di base', 'Utilizz. liber.', 'Ubicazione', 'Note', 'Soglia'];
+  /* ============ ESPORTAZIONE ============
+     Stesse colonne del file di lavoro, più "Giacenza fisica", "Differenza" (fisica - SAP) e "Da ricontrollare"
+     accanto alla giacenza SAP. Differenza è un numero vero (+2 / -2 / 0), con formato che mostra il segno:
+     si può filtrare e ordinare in Excel. */
+  var COL_DIFF = 'Differenza';
 
   function buildInventarioWorkbook(){
-    var rows = Array.from(inventario.values()).sort(cmpMateriale).map(function(i){
+    var items = Array.from(inventario.values()).sort(cmpMateriale);
+    var cols = ['Divisione', 'Materiale', 'Descrizione materiale', 'Magazzino', 'Unità misura di base', 'Utilizz. liber.',
+                'Giacenza fisica', COL_DIFF, 'Da ricontrollare', 'Ubicazione', 'Note', 'Soglia'];
+    var rows = items.map(function(i){
       var mat = matOf(i);
       if (/^[1-9]\d{0,14}$/.test(mat)) mat = Number(mat);   // codici solo numeri (come nel file SAP) restano numeri; con zeri iniziali restano testo
-      return {
+      var r = {
         'Divisione': i.divisione || '', 'Materiale': mat, 'Descrizione materiale': i.descrizione || '',
         'Magazzino': i.magazzino || '', 'Unità misura di base': i.um || '', 'Utilizz. liber.': Number(i.quantita) || 0,
-        'Ubicazione': i.ubicazione || '', 'Note': i.note || '',
-        'Soglia': (typeof i.soglia === 'number') ? i.soglia : ''      // vuota = usa la soglia predefinita
+        'Ubicazione': i.ubicazione || '', 'Note': i.note || ''
       };
+      if (isCounted(i)){ r['Giacenza fisica'] = i.quantitaFisica; r[COL_DIFF] = diffOf(i); }   // non contata = celle vuote
+      if (isFlagged(i)) r['Da ricontrollare'] = 'SI';
+      if (typeof i.soglia === 'number') r['Soglia'] = i.soglia;                                   // vuota = usa la soglia predefinita
+      return r;
     });
-    var ws = XLSX.utils.json_to_sheet(rows, { header: INVENTARIO_COLS });
-    ws['!cols'] = [{wch:10},{wch:16},{wch:44},{wch:11},{wch:12},{wch:14},{wch:16},{wch:44},{wch:9}];
+    var ws = XLSX.utils.json_to_sheet(rows, { header: cols });
+    var widths = { 'Divisione': 10, 'Materiale': 16, 'Descrizione materiale': 44, 'Magazzino': 11, 'Unità misura di base': 12,
+                   'Utilizz. liber.': 14, 'Giacenza fisica': 14, 'Differenza': 12, 'Da ricontrollare': 16, 'Ubicazione': 16, 'Note': 44, 'Soglia': 9 };
+    ws['!cols'] = cols.map(function(c){ return { wch: widths[c] || 12 }; });
+    // la differenza mostra sempre il segno (+2, -2) pur restando un numero (formato: intero oppure con decimali)
+    var cDiff = cols.indexOf(COL_DIFF);
+    for (var r = 1; r <= rows.length; r++){
+      var cell = ws[XLSX.utils.encode_cell({ r: r, c: cDiff })];
+      if (cell && typeof cell.v === 'number') cell.z = (Math.round(cell.v) === cell.v) ? '+0;-0;0' : '+0.0##;-0.0##;0';
+    }
+    // filtri già attivi sulla riga di intestazione
+    ws['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(cols.length - 1) + (rows.length + 1) };
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Inventario');
     return { data: XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), count: rows.length };
+  }
+
+  // Download normale del browser (il file finisce nella cartella Download)
+  function downloadArray(filename, arr){
+    var blob = new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
   }
 
   function exportInventario(){
@@ -1846,22 +1484,25 @@
     toast('Inventario esportato (' + out.count + ' righe)', 'ok');
   }
 
+  /* ============ MODIFICA DI UNA CELLA (quantità fisica, ubicazione, note, soglia) ============ */
   function openEditModal(itemId, field){
     var item = inventario.get(itemId);
     if (!item) return;
-    var labels = { quantita: 'Quantità', ubicazione: 'Ubicazione', note: 'Nota', soglia: 'Soglia scorta bassa' };
-    var isNumber = field === 'quantita' || field === 'soglia';
-    var isSoglia = field === 'soglia';
-    var currentVal = (item[field] === undefined || item[field] === null) ? (field === 'quantita' ? 0 : '') : item[field];
+    var labels = { quantitaFisica: 'Quantità fisica', ubicazione: 'Ubicazione', note: 'Nota', soglia: 'Soglia scorta bassa' };
+    var isNumber = field === 'quantitaFisica' || field === 'soglia';
+    var currentVal = (item[field] === undefined || item[field] === null) ? '' : item[field];
     var inputHtml = field === 'note'
       ? '<textarea class="input" id="editVal">' + esc(currentVal) + '</textarea>'
-      : '<input class="input" id="editVal" type="text"' + (isNumber ? ' inputmode="decimal"' : '') +
-        (isSoglia ? ' placeholder="vuoto = soglia predefinita (' + fmtNum(settings.sogliaScortaBassa) + ')"' : '') + ' value="' + esc(currentVal) + '">';
-    var html = '<h3>Modifica ' + labels[field] + '</h3>' +
+      : '<input class="input" id="editVal" type="text"' + (isNumber ? ' inputmode="decimal" enterkeyhint="done"' : '') +
+        (field === 'quantitaFisica' ? ' placeholder="vuoto = ancora da contare"' : '') +
+        (field === 'soglia' ? ' placeholder="vuoto = soglia predefinita (' + fmtNum(settings.sogliaScortaBassa) + ')"' : '') + ' value="' + esc(currentVal) + '">';
+    var html = '<h3>' + labels[field] + '</h3>' +
       '<p class="sub mono">' + esc(matOf(item)) + ' &middot; ' + esc(item.descrizione) + '</p>' +
-      (isSoglia ? '<p class="sub">Sotto questa quantità (compresa) il materiale risulta in "scorta bassa". Lascia vuoto per usare la soglia predefinita; con 0 non compare mai l\'avviso di scorta bassa.</p>' : '') +
+      (field === 'quantitaFisica' ? '<p class="sub">Giacenza SAP: <b>' + fmtNum(item.quantita) + ' ' + esc(item.um) + '</b>. Scrivi quanti pezzi ci sono davvero: la differenza si calcola da sola. Lascia vuoto per togliere il conteggio.</p>' : '') +
+      (field === 'soglia' ? '<p class="sub">Sotto questa quantità (compresa) il materiale risulta in "scorta bassa". Lascia vuoto per usare la soglia predefinita; con 0 non compare mai l\'avviso di scorta bassa.</p>' : '') +
       '<div class="modal-fields">' +
         '<div class="field"><label>' + labels[field] + '</label>' + inputHtml + '</div>' +
+        (field === 'quantitaFisica' ? '<button class="btn" type="button" id="mSap">Uguale alla SAP (' + fmtNum(item.quantita) + ' ' + esc(item.um) + ')</button>' : '') +
       '</div>' +
       '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mSave">Salva</button></div>';
     var overlay = openModal(html);
@@ -1869,58 +1510,192 @@
     var editInput = overlay.querySelector('#editVal');
     editInput.focus();
     editInput.select();      // seleziona il valore attuale: si può sostituire subito digitando, senza doverlo cancellare a mano
-    if (field !== 'note') editInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') overlay.querySelector('#mSave').click(); });
+    // tasto "Vai/Fatto" del telefono (invio) = Salva; nelle note invio va a capo
+    if (field !== 'note') editInput.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); overlay.querySelector('#mSave').click(); } });
+    var sapBtn = overlay.querySelector('#mSap');
+    if (sapBtn) sapBtn.addEventListener('click', function(){
+      closeModal();
+      toast(countMessage(savePhysical(itemId, Number(item.quantita) || 0)), 'ok');
+    });
     overlay.querySelector('#mSave').addEventListener('click', function(){
       var newVal = overlay.querySelector('#editVal').value;
       if (isNumber){
-        if (isSoglia && !String(newVal).trim()){
-          newVal = null;                                       // soglia vuota = torna alla predefinita
+        if (!String(newVal).trim()){
+          newVal = null;                                       // vuoto = conteggio tolto / soglia predefinita
         } else {
           newVal = parseQty(newVal);
-          if (newVal === null || newVal < 0){ toast(isSoglia ? 'Soglia non valida' : 'Quantità non valida', 'err'); return; }
+          if (newVal === null || newVal < 0){ toast(field === 'soglia' ? 'Soglia non valida' : 'Quantità non valida', 'err'); return; }
           newVal = round3(newVal);
         }
       } else {
         newVal = newVal.trim();
       }
       if (String(newVal === null ? '' : newVal) === String(currentVal)){ closeModal(); return; }
-      var now = todayISO();
-      inventoryTransaction([bucketOf(itemId)], function(items){
-        var it = items[bucketOf(itemId)][itemId];
-        if (!it){ var e = new Error('missing'); e.code = 'missing'; throw e; }
-        var storico = Array.isArray(it.storicoModifiche) ? it.storicoModifiche.slice(-19) : [];
-        var old = (it[field] === undefined || it[field] === null) ? (field === 'quantita' ? 0 : '') : it[field];
-        storico.push({ campo: field, vecchio: old, nuovo: newVal === null ? '' : newVal, operatore: '', dataOra: now });
-        it[field] = newVal;
-        it.storicoModifiche = storico;
-        it.aggiornatoIl = now;
-      }).then(function(){
-        closeModal();
+      closeModal();
+      if (field === 'quantitaFisica'){
+        toast(countMessage(savePhysical(itemId, newVal)), 'ok');
+      } else {
+        var f = {}; f[field] = newVal;
+        saveItemFields(itemId, f);
         toast('Modifica salvata', 'ok');
-      }).catch(function(err){
-        console.error(err);
-        toast(err && err.code === 'missing' ? 'Questa riga non esiste più (importazione recente?)' : 'Errore nel salvataggio', 'err');
-      });
+      }
     });
   }
 
-  function showInventarioHistory(itemId){
-    var item = inventario.get(itemId);
-    if (!item) return;
-    var hist = (item.storicoModifiche || []).slice().reverse();
-    var labels = { quantita: 'Quantità', ubicazione: 'Ubicazione', note: 'Nota', soglia: 'Soglia' };
-    var html = '<h3>Storico modifiche</h3>' +
-      '<p class="sub mono">' + esc(matOf(item)) + ' &middot; ' + esc(item.descrizione) + '</p>' +
-      (hist.length === 0 ? '<p class="sub">Nessuna modifica manuale registrata.</p>' :
-        '<ul class="hist-list">' + hist.map(function(h){
-          return '<li><b>' + esc(labels[h.campo] || h.campo) + '</b>: "' + esc(h.vecchio) + '" &rarr; "' + esc(h.nuovo) + '" — ' + (h.operatore ? esc(h.operatore) + ', ' : '') + fmtDateTime(h.dataOra) + '</li>';
-        }).join('') + '</ul>') +
-      '<div class="modal-actions"><button class="btn btn-primary" id="mClose">Chiudi</button></div>';
-    var overlay = openModal(html);
-    overlay.querySelector('#mClose').addEventListener('click', closeModal);
+  /* ============ CONTA (conteggio guidato, area protetta) ============
+     Si scelgono i filtri (tutti facoltativi: divisione, magazzino, ubicazione, cosa includere), poi le righe
+     scorrono una alla volta in ordine di ubicazione. L'elenco viene fissato all'avvio: le righe già contate
+     non spariscono mentre si lavora, così si può tornare indietro a correggere. */
+  var ct = { queue: [], idx: 0, running: false, saved: 0, kb: false, lastId: null };
+
+  function cmpUbicazione(a, b){
+    var ua = String(a.ubicazione || ''), ub = String(b.ubicazione || '');
+    if (!ua !== !ub) return ua ? -1 : 1;                      // senza ubicazione in fondo
+    var c = ua.localeCompare(ub, 'it', { numeric: true });
+    return c || cmpMateriale(a, b);
+  }
+  function contaFilters(){
+    return {
+      div: document.getElementById('ctDiv').value,
+      mag: document.getElementById('ctMag').value,
+      ubi: document.getElementById('ctUbi').value.trim().toLowerCase(),
+      scope: document.getElementById('ctScope').value
+    };
+  }
+  function contaList(){
+    var f = contaFilters();
+    return Array.from(inventario.values()).filter(function(it){
+      if (f.div && it.divisione !== f.div) return false;
+      if (f.mag && it.magazzino !== f.mag) return false;
+      if (f.ubi && String(it.ubicazione || '').toLowerCase().indexOf(f.ubi) === -1) return false;
+      if (f.scope === 'da') return !isCounted(it);
+      if (f.scope === 'ricontrollo') return isFlagged(it);
+      return true;
+    }).sort(cmpUbicazione);
   }
 
-  /* ============ IMPORTA SCREEN ============ */
+  function initConta(){
+    ['ctDiv', 'ctMag', 'ctScope'].forEach(function(id){ document.getElementById(id).addEventListener('change', renderConta); });
+    document.getElementById('ctUbi').addEventListener('input', debounce(renderConta, 120));
+    document.getElementById('btnCtStart').addEventListener('click', startConta);
+    document.getElementById('btnCtStop').addEventListener('click', function(){ contaAction('stop'); });
+    document.getElementById('ctCard').addEventListener('click', function(e){
+      var b = e.target.closest('[data-ct]');
+      if (b) contaAction(b.getAttribute('data-ct'));
+    });
+    document.getElementById('ctCard').addEventListener('keydown', function(e){
+      if (e.key === 'Enter' && e.target && e.target.id === 'ctQty'){ e.preventDefault(); contaAction('save'); }
+    });
+  }
+
+  function renderConta(){
+    var setup = document.getElementById('contaSetup'), run = document.getElementById('contaRun');
+    if (ct.running){
+      setup.hidden = true; run.hidden = false;
+      renderContaCard();
+      return;
+    }
+    setup.hidden = false; run.hidden = true;
+    var n = dbAvailable ? contaList().length : 0;
+    var scope = document.getElementById('ctScope').value;
+    document.getElementById('ctPreview').innerHTML = !dbAvailable ? 'Database non connesso.' :
+      '<b>' + n + '</b> ' + (n === 1 ? 'riga' : 'righe') + (scope === 'da' ? ' da contare' : scope === 'ricontrollo' ? ' da ricontrollare' : '') + ' con questi filtri.';
+    document.getElementById('btnCtStart').disabled = !n;
+  }
+
+  function startConta(){
+    var list = contaList();
+    if (!list.length){ toast('Nessuna riga con questi filtri', 'err'); return; }
+    ct.queue = list.map(function(i){ return i.id; });
+    ct.idx = 0; ct.saved = 0; ct.kb = false; ct.lastId = null; ct.running = true;
+    renderConta();
+  }
+
+  function contaNext(){
+    ct.idx = Math.min(ct.queue.length, ct.idx + 1);
+    ct.lastId = null;
+    renderContaCard();
+  }
+
+  function contaAction(act){
+    var id = ct.queue[ct.idx];
+    var item = id ? inventario.get(id) : null;
+    if (act === 'stop'){ ct.running = false; ct.lastId = null; renderConta(); return; }
+    if (act === 'restart'){ startConta(); return; }
+    if (act === 'prev'){ ct.idx = Math.max(0, Math.min(ct.idx, ct.queue.length) - 1); ct.lastId = null; renderContaCard(); return; }
+    if (!item){ if (act === 'skip' || act === 'save' || act === 'sap') contaNext(); return; }
+    if (act === 'sap'){
+      ct.kb = false;
+      toast(countMessage(savePhysical(id, Number(item.quantita) || 0)), 'ok');
+      ct.saved++; contaNext();
+    } else if (act === 'save'){
+      var raw = document.getElementById('ctQty').value;
+      if (!String(raw).trim()){ toast('Scrivi la quantità contata, oppure tocca "Salta"', 'err'); return; }
+      var v = parseQty(raw);
+      if (v === null || v < 0){ toast('Quantità non valida', 'err'); return; }
+      ct.kb = true;
+      toast(countMessage(savePhysical(id, round3(v))), 'ok');
+      ct.saved++; contaNext();
+    } else if (act === 'skip'){
+      contaNext();
+    } else if (act === 'flag'){
+      toggleFlag(id);
+    } else if (act === 'ubi'){
+      openEditModal(id, 'ubicazione');
+    } else if (act === 'nota'){
+      openEditModal(id, 'note');
+    }
+  }
+
+  function renderContaCard(){
+    var card = document.getElementById('ctCard');
+    var total = ct.queue.length;
+    // righe eliminate nel frattempo (es. da un import): si salta avanti
+    while (ct.idx < total && !inventario.get(ct.queue[ct.idx])) ct.idx++;
+    var pct = total ? Math.round(100 * Math.min(ct.idx, total) / total) : 0;
+    document.getElementById('ctProg').textContent = ct.idx >= total ? 'Elenco finito' : 'Riga ' + (ct.idx + 1) + ' di ' + total;
+    document.getElementById('ctBar').style.width = pct + '%';
+
+    if (ct.idx >= total){
+      card.innerHTML =
+        '<div class="ct-end"><b>Fatto!</b><p>Hai passato tutte le ' + total + ' righe: ' + ct.saved + ' conteggi salvati in questa sessione.</p>' +
+        '<div class="ct-end-btns"><button class="btn btn-primary" type="button" data-ct="restart">Ricomincia con gli stessi filtri</button>' +
+        '<button class="btn" type="button" data-ct="prev">Torna all\'ultima riga</button>' +
+        '<button class="btn" type="button" data-ct="stop">Cambia filtri</button></div></div>';
+      ct.lastId = null;
+      return;
+    }
+    var id = ct.queue[ct.idx], item = inventario.get(id);
+    // se la stessa riga viene ridisegnata (es. arriva una modifica) non si perde quello che si sta scrivendo
+    var prevInput = document.getElementById('ctQty');
+    var typed = (ct.lastId === id && prevInput) ? prevInput.value : null;
+    var hadFocus = !!prevInput && document.activeElement === prevInput;
+    var d = diffOf(item);
+    var flagged = isFlagged(item);
+    card.innerHTML =
+      '<div class="ct-mat mono">' + esc(matOf(item)) + (flagged ? ' <span class="badge warn">Da ricontrollare</span>' : '') + '</div>' +
+      '<div class="ct-desc">' + esc(item.descrizione) + '</div>' +
+      '<div class="ct-meta">Divisione <b>' + esc(item.divisione || '—') + '</b> &middot; Magazzino <b>' + esc(item.magazzino || '—') + '</b></div>' +
+      '<div class="ct-boxes">' +
+        '<div class="ct-box"><span class="lbl">Ubicazione</span><b>' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">nessuna</span>') + '</b><button class="btn btn-sm" type="button" data-ct="ubi">Cambia</button></div>' +
+        '<div class="ct-box"><span class="lbl">Giacenza SAP</span><b class="mono">' + fmtNum(item.quantita) + ' ' + esc(item.um) + '</b>' + stockBadge(item) + '</div>' +
+      '</div>' +
+      '<div class="ct-note">' + (item.note ? '<span>' + esc(item.note) + '</span>' : '<span class="cell-muted">Nessuna nota</span>') + '<button class="btn btn-sm" type="button" data-ct="nota">Nota</button></div>' +
+      (isCounted(item) ? '<div class="ct-already">Già contata: <b>' + fmtNum(item.quantitaFisica) + '</b> &middot; differenza ' + diffCell(d) + '</div>' : '') +
+      '<button class="btn btn-primary ct-big" type="button" data-ct="sap">Uguale alla SAP (' + fmtNum(item.quantita) + ' ' + esc(item.um) + ')</button>' +
+      '<div class="ct-or">oppure scrivi quanti ce ne sono davvero</div>' +
+      '<div class="ct-input"><input class="input" id="ctQty" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Quantità contata" value="' + (isCounted(item) ? esc(item.quantitaFisica) : '') + '">' +
+        '<button class="btn btn-primary" type="button" data-ct="save">Salva e prossimo</button></div>' +
+      '<div class="ct-nav"><button class="btn" type="button" data-ct="prev"' + (ct.idx === 0 ? ' disabled' : '') + '>&larr; Indietro</button>' +
+        '<button class="btn' + (flagged ? ' flag-on' : '') + '" type="button" data-ct="flag">&#9873; ' + (flagged ? 'Togli ricontrollo' : 'Da ricontrollare') + '</button>' +
+        '<button class="btn" type="button" data-ct="skip">Salta &rarr;</button></div>';
+    var qty = document.getElementById('ctQty');
+    if (typed !== null){ qty.value = typed; }
+    if (hadFocus || (typed === null && ct.kb)){ qty.focus(); qty.select(); }   // se si sta usando la tastiera, resta aperta sulla riga dopo
+    ct.lastId = id;
+  }
+
+  /* ============ IMPORTA ============ */
   // Le intestazioni vengono normalizzate (minuscolo, senza accenti, punti/trattini -> spazio)
   var HEADER_MAP = {
     'divisione': 'divisione', 'div': 'divisione',
@@ -1933,11 +1708,22 @@
     'unita misura di base': 'um', 'unita di misura di base': 'um', 'um base': 'um', 'ume': 'um',
     'utilizz liber': 'quantita', 'utilizz libero': 'quantita', 'utilizzo libero': 'quantita',
     'quantita utilizzo libero': 'quantita', 'quantita': 'quantita', 'qta': 'quantita', 'qty': 'quantita',
+    'giacenza fisica': 'fisica', 'quantita fisica': 'fisica', 'qta fisica': 'fisica', 'fisica': 'fisica',
+    'giacenza rilevata': 'fisica', 'conteggio': 'fisica', 'quantita contata': 'fisica',
+    'differenza': 'differenza', 'diff': 'differenza', 'scostamento': 'differenza',
     'ubicazione': 'ubicazione', 'ubicazioni': 'ubicazione',
     'note': 'note', 'nota': 'note', 'annotazioni': 'note',
-    'soglia': 'soglia', 'soglia scorta': 'soglia', 'soglia scorta bassa': 'soglia', 'soglia minima': 'soglia', 'scorta minima': 'soglia'
+    'soglia': 'soglia', 'soglia scorta': 'soglia', 'soglia scorta bassa': 'soglia', 'soglia minima': 'soglia', 'scorta minima': 'soglia',
+    'da ricontrollare': 'ricontrollo', 'ricontrollare': 'ricontrollo', 'ricontrollo': 'ricontrollo', 'ricontrolla': 'ricontrollo'
   };
-  var pendingImport = null;   // { rows, fields, fileName, sheetName, scartate, scartateQty }
+  // "SI" / "x" / "1" = segnata da ricontrollare, "NO" / "0" = tolta; cella vuota o altro = nessuna modifica
+  function parseFlag(v){
+    var s = String(v == null ? '' : v).trim().toLowerCase();
+    if (/^(si|sì|s|x|1|true|vero|yes|y)$/.test(s)) return true;
+    if (/^(no|n|0|false|falso)$/.test(s)) return false;
+    return null;
+  }
+  var pendingImport = null;   // { rows, fields, fileName, sheetName, scartate, scartateQty, scartateFisica }
 
   function initImporta(){
     document.getElementById('fileInput').addEventListener('change', function(e){
@@ -2000,39 +1786,47 @@
   }
 
   function buildRows(aoa, headerIdx, m, sheetName){
-    var rows = [], scartate = 0, scartateQty = 0, scartateSoglia = 0;
+    var rows = [], scartate = 0, scartateQty = 0, scartateFisica = 0, scartateSoglia = 0;
     var idxs = Object.keys(m.byIndex);
     for (var i = headerIdx + 1; i < aoa.length; i++){
       var line = aoa[i];
-      var o = { divisione: '', materiale: '', descrizione: '', magazzino: '', um: '', quantita: null, ubicazione: '', note: '', soglia: null };
-      var any = false, badSoglia = false;
+      var o = { divisione: '', materiale: '', descrizione: '', magazzino: '', um: '', quantita: null, fisica: null, soglia: null, ricontrollo: null, ubicazione: '', note: '' };
+      var any = false, badFisica = false, badSoglia = false;
       for (var k = 0; k < idxs.length; k++){
         var f = m.byIndex[idxs[k]], v = line[idxs[k]];
         if (v !== '' && v != null) any = true;
         if (f === 'quantita'){ var qv = parseQty(v); o.quantita = qv === null ? null : round3(qv); }
+        else if (f === 'fisica'){
+          var fv = parseQty(v);
+          if (String(v == null ? '' : v).trim() !== '' && (fv === null || fv < 0)){ badFisica = true; fv = null; }
+          o.fisica = fv === null ? null : round3(fv);
+        }
         else if (f === 'soglia'){
           var sv = parseQty(v);
           if (String(v == null ? '' : v).trim() !== '' && (sv === null || sv < 0)){ badSoglia = true; sv = null; }
-          o.soglia = sv;
+          o.soglia = sv === null ? null : round3(sv);
         }
+        else if (f === 'ricontrollo'){ o.ricontrollo = parseFlag(v); }
+        else if (f === 'differenza'){ /* la calcola l'app: qui si ignora */ }
         else o[f] = String(v == null ? '' : v).trim();
       }
       if (!any) continue;                              // riga vuota
       if (!o.materiale){ scartate++; continue; }        // righe di totale / senza materiale
       if (o.quantita === null){ scartateQty++; continue; }
+      if (badFisica) scartateFisica++;
       if (badSoglia) scartateSoglia++;
       rows.push(o);
     }
-    return { rows: rows, fields: m.fields, sheetName: sheetName, scartate: scartate, scartateQty: scartateQty, scartateSoglia: scartateSoglia };
+    return { rows: rows, fields: m.fields, sheetName: sheetName, scartate: scartate, scartateQty: scartateQty, scartateFisica: scartateFisica, scartateSoglia: scartateSoglia };
   }
 
   /* Confronta le righe del file con l'inventario attuale e prepara le operazioni.
-     - quantità, descrizione, U.M.: vince il file
-     - ubicazione e note: vince il file solo se la cella è compilata (cella vuota = non cancella)
+     - giacenza SAP, descrizione, U.M.: vince il file
+     - quantità fisica, ubicazione, note: vince il file solo se la cella è compilata (cella vuota = non cancella)
      - una riga si riconosce da Divisione + Materiale + Magazzino, quindi cambiare ubicazione o nota
        sul PC aggiorna la riga esistente */
   function buildImportPlan(rows, fields){
-    var hasUb = fields.indexOf('ubicazione') !== -1, hasNote = fields.indexOf('note') !== -1, hasSoglia = fields.indexOf('soglia') !== -1;
+    var hasUb = fields.indexOf('ubicazione') !== -1, hasNote = fields.indexOf('note') !== -1, hasFisica = fields.indexOf('fisica') !== -1, hasSoglia = fields.indexOf('soglia') !== -1, hasRic = fields.indexOf('ricontrollo') !== -1;
     var existingByKey = new Map();
     inventario.forEach(function(it){
       var k = keyOf(it.divisione, matOf(it), it.magazzino);
@@ -2052,7 +1846,7 @@
     inventario.forEach(function(it){ usedIds.add(it.id); });
     var pairedIds = new Set();
     var ops = [];
-    var st = { nuove: 0, aggiornate: 0, invariate: 0, noteImport: 0, noteSostituite: 0, ubicAgg: 0, sogliaAgg: 0, duplicati: 0, ambigui: 0 };
+    var st = { nuove: 0, aggiornate: 0, invariate: 0, noteImport: 0, noteSostituite: 0, ubicAgg: 0, fisicaAgg: 0, sogliaAgg: 0, ricAgg: 0, duplicati: 0, ambigui: 0 };
 
     groups.forEach(function(rs, k){
       if (rs.length > 1){
@@ -2081,15 +1875,19 @@
         var prev = assigned[idx] || null;
         var prevUb = prev ? (prev.ubicazione || '') : '';
         var prevNote = prev ? (prev.note || '') : '';
+        var prevFisica = (prev && isCounted(prev)) ? prev.quantitaFisica : null;
         var prevSoglia = (prev && typeof prev.soglia === 'number') ? prev.soglia : null;
+        var prevRic = !!(prev && prev.ricontrollo === true);
         var next = {
           materiale: r.materiale, divisione: r.divisione, magazzino: r.magazzino,
           descrizione: r.descrizione || (prev ? (prev.descrizione || '') : ''),
           um: r.um || (prev ? (prev.um || '') : ''),
           quantita: r.quantita,
+          quantitaFisica: (hasFisica && r.fisica !== null) ? r.fisica : prevFisica,
           ubicazione: (hasUb && r.ubicazione) ? r.ubicazione : prevUb,
           note: (hasNote && r.note) ? r.note : prevNote,
-          soglia: (hasSoglia && r.soglia !== null) ? r.soglia : prevSoglia
+          soglia: (hasSoglia && r.soglia !== null) ? r.soglia : prevSoglia,
+          ricontrollo: (hasRic && r.ricontrollo !== null) ? r.ricontrollo : prevRic
         };
         if (!prev){
           var id = makeItemId(r.divisione, r.materiale, r.magazzino);
@@ -2099,7 +1897,9 @@
           st.nuove++;
           if (next.note) st.noteImport++;
           if (next.ubicazione) st.ubicAgg++;
+          if (next.quantitaFisica !== null) st.fisicaAgg++;
           if (next.soglia !== null) st.sogliaAgg++;
+          if (next.ricontrollo) st.ricAgg++;
           return;
         }
         pairedIds.add(prev.id);
@@ -2109,21 +1909,26 @@
           if (before !== next[f]) patch[f] = next[f];
         });
         if (Number(prev.quantita) !== next.quantita) patch.quantita = next.quantita;
+        if (prevFisica !== next.quantitaFisica) patch.quantitaFisica = next.quantitaFisica;
         if (prevSoglia !== next.soglia) patch.soglia = next.soglia;
-        var noteChanged = ('note' in patch), ubChanged = ('ubicazione' in patch), sogliaChanged = ('soglia' in patch);
+        if (prevRic !== next.ricontrollo) patch.ricontrollo = next.ricontrollo;
+        var noteChanged = ('note' in patch), ubChanged = ('ubicazione' in patch), fisicaChanged = ('quantitaFisica' in patch);
         var changed = Object.keys(patch).length > 0;
         if (noteChanged){ st.noteImport++; if (prevNote) st.noteSostituite++; }
         if (ubChanged) st.ubicAgg++;
-        if (sogliaChanged) st.sogliaAgg++;
+        if (fisicaChanged) st.fisicaAgg++;
+        if ('soglia' in patch) st.sogliaAgg++;
+        if ('ricontrollo' in patch) st.ricAgg++;
         if (changed) st.aggiornate++; else st.invariate++;
         ops.push({ id: prev.id, isNew: false, next: next, patch: patch, changed: changed,
-                   noteChanged: noteChanged, ubChanged: ubChanged, sogliaChanged: sogliaChanged, prevNote: prevNote, prevUb: prevUb, prevSoglia: prevSoglia });
+                   noteChanged: noteChanged, ubChanged: ubChanged, fisicaChanged: fisicaChanged,
+                   prevNote: prevNote, prevUb: prevUb, prevFisica: prevFisica });
       });
     });
 
     var absent = [];
     inventario.forEach(function(it){ if (!pairedIds.has(it.id)) absent.push(it); });
-    return { ops: ops, absent: absent, stats: st, hasUb: hasUb, hasNote: hasNote, hasSoglia: hasSoglia };
+    return { ops: ops, absent: absent, stats: st, hasUb: hasUb, hasNote: hasNote, hasFisica: hasFisica, hasSoglia: hasSoglia, hasRic: hasRic };
   }
 
   function renderImportPreview(){
@@ -2134,14 +1939,19 @@
     var sample = pi.rows.slice(0, 8);
 
     var items = [];
+    items.push('<li>Le giacenze SAP vengono sostituite con quelle del file; i conteggi fisici già inseriti restano e le differenze si ricalcolano.</li>');
+    if (plan.hasFisica) items.push('<li>Quantità fisiche lette dal file: <b>' + st.fisicaAgg + '</b> (celle vuote = conteggio invariato).</li>');
+    else items.push('<li>Il file non ha la colonna <i>Giacenza fisica</i>: i conteggi già inseriti nell\'app restano invariati.</li>');
+    if (pi.scartateFisica) items.push('<li class="warn">' + pi.scartateFisica + ' valori di Giacenza fisica non leggibili o negativi ignorati.</li>');
+    if (plan.hasSoglia) items.push('<li>Soglie di scorta bassa impostate/aggiornate dal file: <b>' + st.sogliaAgg + '</b> (celle vuote = soglia invariata).</li>');
+    else items.push('<li>Il file non ha la colonna <i>Soglia</i>: le soglie già impostate nell\'app restano invariate.</li>');
+    if (pi.scartateSoglia) items.push('<li class="warn">' + pi.scartateSoglia + ' valori di Soglia non leggibili o negativi ignorati.</li>');
+    if (plan.hasRic) items.push('<li>Segnalazioni "Da ricontrollare" lette dal file: <b>' + st.ricAgg + '</b> (celle vuote = invariate).</li>');
     if (plan.hasNote) items.push('<li>Note lette dal file: <b>' + st.noteImport + '</b>' + (st.noteSostituite ? ' — <b>' + st.noteSostituite + '</b> sostituiscono una nota diversa già presente nell\'app' : '') + '.</li>');
     else items.push('<li>Il file non ha la colonna <i>note</i>: le note già scritte nell\'app restano invariate.</li>');
     if (plan.hasUb) items.push('<li>Ubicazioni impostate/aggiornate dal file: <b>' + st.ubicAgg + '</b>.</li>');
     else items.push('<li>Il file non ha la colonna <i>ubicazione</i>: le ubicazioni già presenti nell\'app restano invariate.</li>');
-    if (plan.hasSoglia) items.push('<li>Soglie di scorta bassa impostate/aggiornate dal file: <b>' + st.sogliaAgg + '</b> (celle vuote = soglia invariata).</li>');
-    else items.push('<li>Il file non ha la colonna <i>Soglia</i>: le soglie già impostate nell\'app restano invariate.</li>');
-    if (pi.scartateSoglia) items.push('<li class="warn">' + pi.scartateSoglia + ' valori di Soglia non leggibili o negativi ignorati.</li>');
-    if (plan.absent.length) items.push('<li class="warn">' + plan.absent.length + ' righe presenti nell\'app non compaiono nel file (con l\'opzione qui sotto puoi azzerarne la quantità).</li>');
+    if (plan.absent.length) items.push('<li class="warn">' + plan.absent.length + ' righe presenti nell\'app non compaiono nel file (con l\'opzione qui sotto puoi azzerarne la giacenza SAP).</li>');
     if (st.duplicati) items.push('<li>' + st.duplicati + ' materiali compaiono su più righe (stessa Divisione e Magazzino): le righe restano separate e vengono abbinate a quelle dell\'app per ubicazione.</li>');
     if (st.ambigui) items.push('<li class="warn">In ' + st.ambigui + ' di questi le righe ripetute non hanno ubicazioni diverse e compilate: l\'abbinamento segue solo l\'ordine del file, quindi le quantità potrebbero finire scambiate tra le righe. Compila l\'ubicazione su tutte le righe ripetute.</li>');
     if (pi.scartate) items.push('<li class="warn">' + pi.scartate + ' righe senza Materiale ignorate (es. totali).</li>');
@@ -2150,9 +1960,9 @@
     area.innerHTML =
       '<div class="card" style="padding:16px; margin-top:6px;">' +
         '<p style="margin:0 0 4px; font-size:.9rem;"><b>' + esc(pi.fileName) + '</b> &middot; foglio "' + esc(pi.sheetName) + '" &middot; <b>' + pi.rows.length + ' righe</b> valide. Anteprima delle prime ' + sample.length + ':</p>' +
-        '<div class="table-wrap" style="margin:10px 0 16px;"><table class="dt"><thead><tr><th>Divisione</th><th>Materiale</th><th>Descrizione</th><th>Magazzino</th><th>U.M.</th><th>Quantità</th><th>Ubicazione</th><th>Nota</th></tr></thead><tbody>' +
+        '<div class="table-wrap" style="margin:10px 0 16px;"><table class="dt"><thead><tr><th>Divisione</th><th>Materiale</th><th>Descrizione</th><th>Magazzino</th><th>U.M.</th><th>Giacenza SAP</th><th>Fisica</th><th>Ubicazione</th><th>Nota</th></tr></thead><tbody>' +
         sample.map(function(r){
-          return '<tr><td>' + esc(r.divisione) + '</td><td class="mono">' + esc(r.materiale) + '</td><td>' + esc(r.descrizione) + '</td><td>' + esc(r.magazzino) + '</td><td>' + esc(r.um) + '</td><td class="mono">' + fmtNum(r.quantita) + '</td><td>' + esc(r.ubicazione) + '</td><td class="cell-note">' + esc(r.note) + '</td></tr>';
+          return '<tr><td>' + esc(r.divisione) + '</td><td class="mono">' + esc(r.materiale) + '</td><td>' + esc(r.descrizione) + '</td><td>' + esc(r.magazzino) + '</td><td>' + esc(r.um) + '</td><td class="mono">' + fmtNum(r.quantita) + '</td><td class="mono">' + (r.fisica === null ? '' : fmtNum(r.fisica)) + '</td><td>' + esc(r.ubicazione) + '</td><td class="cell-note">' + esc(r.note) + '</td></tr>';
         }).join('') +
         '</tbody></table></div>' +
         '<div class="stat-row">' +
@@ -2163,7 +1973,7 @@
         '</div>' +
         '<ul class="import-list">' + items.join('') + '</ul>' +
         '<div class="import-opts">' +
-          '<label><input type="checkbox" id="optZero"> Azzera la quantità delle righe presenti nell\'app ma assenti nel file (usa questa opzione solo se il file contiene TUTTO il magazzino, come un export SAP completo)</label>' +
+          '<label><input type="checkbox" id="optZero"> Azzera la giacenza SAP delle righe presenti nell\'app ma assenti nel file (usa questa opzione solo se il file contiene TUTTO il magazzino, come un export SAP completo)</label>' +
         '</div>' +
         '<button class="btn btn-primary" id="btnConfirmImport">Conferma importazione</button>' +
       '</div>';
@@ -2207,7 +2017,7 @@
           var storico = Array.isArray(cur.storicoModifiche) ? cur.storicoModifiche.slice(-17) : [];
           if (op.noteChanged) storico.push({ campo: 'note', vecchio: op.prevNote, nuovo: op.next.note, operatore: 'Import da file', dataOra: now });
           if (op.ubChanged) storico.push({ campo: 'ubicazione', vecchio: op.prevUb, nuovo: op.next.ubicazione, operatore: 'Import da file', dataOra: now });
-          if (op.sogliaChanged) storico.push({ campo: 'soglia', vecchio: op.prevSoglia === null ? '' : op.prevSoglia, nuovo: op.next.soglia === null ? '' : op.next.soglia, operatore: 'Import da file', dataOra: now });
+          if (op.fisicaChanged) storico.push({ campo: 'quantitaFisica', vecchio: op.prevFisica === null ? '' : op.prevFisica, nuovo: op.next.quantitaFisica === null ? '' : op.next.quantitaFisica, operatore: 'Import da file', dataOra: now });
           mine[op.id] = Object.assign({}, cur, op.patch, { storicoModifiche: storico, aggiornatoIl: now });
         });
         sp.zero.forEach(function(id){
@@ -2243,13 +2053,23 @@
       console.error(err);
       toast(err && err.code === 'bucket-full'
         ? 'Inventario troppo grande per il database: contattami per aumentare i blocchi.'
-        : 'Errore durante l\'importazione: alcune righe potrebbero non essere state scritte. Riprova: le righe già aggiornate vengono saltate.', 'err');
+        : 'Errore durante l\'importazione: alcune righe potrebbero non essere state scritte. Riprova: le righe già aggiornate vengono saltate.' + errMsg(err), 'err');
       btn.disabled = false;
       btn.textContent = 'Conferma importazione';
     });
   }
 
+  /* ============ USO SENZA RETE: copia dell'app sul dispositivo (vedi sw.js) ============ */
+  function registerOffline(){
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(err){ console.warn('uso senza rete non disponibile', err); });
+    });
+  }
+
   // Avvio: va chiamato per ultimo, quando tutte le funzioni e variabili sono definite
+  registerOffline();
   initPin();
 
 })();

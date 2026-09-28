@@ -1,7 +1,7 @@
 {
   "name": "Magazzino",
   "short_name": "Magazzino",
-  "description": "Gestione scorte: prelievi, inventario e scambio con Excel",
+  "description": "Giacenza e inventario di magazzino, con scambio Excel",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
