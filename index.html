@@ -299,6 +299,19 @@
   td.c-act{ white-space:nowrap; }
   td.c-act .btn + .btn{ margin-left:6px; }
 
+  /* ---- Import: ubicazione dei materiali nuovi ---- */
+  .newub-box{ background:var(--warn-soft); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:4px 0 16px; }
+  .newub-q{ margin:0 0 10px; font-size:.9rem; line-height:1.4; }
+  .newub-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .newub-hint{ margin:10px 0 0; font-size:.8rem; color:var(--ink-soft); }
+  .newub-list{ margin-top:10px; max-height:360px; overflow:auto; background:var(--white); border:1px solid var(--line); border-radius:10px; }
+  .newub-row{ display:grid; grid-template-columns:1fr 190px; gap:12px; align-items:center; padding:9px 12px; border-bottom:1px solid var(--line); }
+  .newub-row:last-child{ border-bottom:0; }
+  .newub-meta{ font-size:.76rem; color:var(--ink-soft); }
+  .newub-desc{ font-size:.84rem; margin-top:2px; overflow-wrap:anywhere; }
+  .newub-input{ width:100%; min-height:40px; font-size:16px; padding:6px 10px; border:1px solid var(--line-strong, var(--line)); border-radius:8px; background:var(--white); color:var(--ink); }
+  @media (max-width:600px){ .newub-row{ grid-template-columns:1fr; gap:6px; } }
+
   /* ---- Conta ---- */
   .ct-setup{ padding:18px; max-width:760px; }
   .ct-filters{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
@@ -490,7 +503,7 @@
       <button class="pin-key" data-k="0">0</button>
       <button class="pin-key wide" data-k="back">&larr;</button>
     </div>
-    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 9</div>
+    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 10</div>
   </div>
 </div>
 
@@ -1815,6 +1828,7 @@
       if (o.quantita === null){ scartateQty++; continue; }
       if (badFisica) scartateFisica++;
       if (badSoglia) scartateSoglia++;
+      o.idx = rows.length;                              // posizione nel file: serve per le ubicazioni dei nuovi materiali
       rows.push(o);
     }
     return { rows: rows, fields: m.fields, sheetName: sheetName, scartate: scartate, scartateQty: scartateQty, scartateFisica: scartateFisica, scartateSoglia: scartateSoglia };
@@ -1825,7 +1839,7 @@
      - quantità fisica, ubicazione, note: vince il file solo se la cella è compilata (cella vuota = non cancella)
      - una riga si riconosce da Divisione + Materiale + Magazzino, quindi cambiare ubicazione o nota
        sul PC aggiorna la riga esistente */
-  function buildImportPlan(rows, fields){
+  function buildImportPlan(rows, fields, ubOverride){
     var hasUb = fields.indexOf('ubicazione') !== -1, hasNote = fields.indexOf('note') !== -1, hasFisica = fields.indexOf('fisica') !== -1, hasSoglia = fields.indexOf('soglia') !== -1, hasRic = fields.indexOf('ricontrollo') !== -1;
     var existingByKey = new Map();
     inventario.forEach(function(it){
@@ -1893,7 +1907,10 @@
           var id = makeItemId(r.divisione, r.materiale, r.magazzino);
           if (usedIds.has(id)){ var n = 2; while (usedIds.has(id + '__' + n)) n++; id = id + '__' + n; }
           usedIds.add(id);
-          ops.push({ id: id, isNew: true, next: next, changed: true });
+          // materiale nuovo senza ubicazione nel file: l'utente può indicarla in anteprima
+          var needUb = !next.ubicazione;
+          if (needUb && ubOverride && ubOverride[r.idx]) next.ubicazione = ubOverride[r.idx];
+          ops.push({ id: id, isNew: true, next: next, changed: true, needUb: needUb, row: r });
           st.nuove++;
           if (next.note) st.noteImport++;
           if (next.ubicazione) st.ubicAgg++;
@@ -1931,10 +1948,60 @@
     return { ops: ops, absent: absent, stats: st, hasUb: hasUb, hasNote: hasNote, hasFisica: hasFisica, hasSoglia: hasSoglia, hasRic: hasRic };
   }
 
+  /* Ubicazioni dei materiali nuovi: si chiedono solo se l'app ha già dei dati (al primo import sarebbero tutte le righe)
+     e solo per i materiali nuovi senza ubicazione nel file. */
+  var NEWUB_MAX = 300;
+  function ubOverrideOf(pi){ return pi.askUb === 'yes' ? (pi.newUb || {}) : null; }
+  function newUbOps(plan){ return inventario.size ? plan.ops.filter(function(o){ return o.isNew && o.needUb; }) : []; }
+
+  function renderNewUbPanel(pi, plan){
+    var need = newUbOps(plan);
+    if (!need.length) return '';
+    var html = '<div class="newub-box">' +
+      '<p class="newub-q"><b>' + need.length + (need.length === 1 ? ' categorico nuovo' : ' categorici nuovi') + '</b> non ' + (need.length === 1 ? 'è presente' : 'sono presenti') + ' nell\'app e ' + (need.length === 1 ? 'non ha' : 'non hanno') + ' l\'ubicazione nel file. <b>Vuoi inserire l\'ubicazione adesso?</b></p>' +
+      '<div class="newub-btns">' +
+        '<button class="btn ' + (pi.askUb === 'yes' ? 'btn-primary' : '') + '" id="btnNewUbYes">Sì, inseriscila</button>' +
+        '<button class="btn ' + (pi.askUb === 'no' ? 'btn-primary' : '') + '" id="btnNewUbNo">No, importa senza</button>' +
+      '</div>';
+    if (pi.askUb === 'no') html += '<p class="newub-hint">I nuovi materiali entreranno senza ubicazione: potrai aggiungerla dopo da Inventario.</p>';
+    if (pi.askUb === 'yes'){
+      var shown = need.slice(0, NEWUB_MAX);
+      html += '<p class="newub-hint">Compila solo quelle che conosci: i campi lasciati vuoti restano senza ubicazione.</p><div class="newub-list" id="newUbList">' +
+        shown.map(function(o){
+          var r = o.row, cur = (pi.newUb && pi.newUb[r.idx]) || '';
+          return '<div class="newub-row"><div class="newub-info"><span class="mono">' + esc(r.materiale) + '</span> <span class="newub-meta">' + esc(r.divisione) + (r.magazzino ? ' &middot; ' + esc(r.magazzino) : '') + ' &middot; SAP ' + fmtNum(r.quantita) + ' ' + esc(r.um) + '</span><div class="newub-desc">' + esc(r.descrizione) + '</div></div>' +
+            '<input type="text" class="newub-input" data-ubidx="' + r.idx + '" placeholder="Ubicazione" autocomplete="off" enterkeyhint="next" value="' + esc(cur) + '"></div>';
+        }).join('') + '</div>';
+      if (need.length > shown.length) html += '<p class="newub-hint">Mostrati i primi ' + shown.length + ' su ' + need.length + ': per gli altri puoi impostare l\'ubicazione dopo da Inventario.</p>';
+    }
+    return html + '</div>';
+  }
+
+  function bindNewUbPanel(){
+    var pi = pendingImport;
+    var yes = document.getElementById('btnNewUbYes'), no = document.getElementById('btnNewUbNo');
+    if (!yes || !no) return;
+    yes.addEventListener('click', function(){ pi.askUb = 'yes'; renderImportPreview(); var l = document.getElementById('newUbList'); if (l){ var f = l.querySelector('input'); if (f) f.focus(); } });
+    no.addEventListener('click', function(){ pi.askUb = 'no'; renderImportPreview(); });
+    var inputs = document.querySelectorAll('.newub-input');
+    Array.prototype.forEach.call(inputs, function(inp, i){
+      inp.addEventListener('input', function(){
+        pi.newUb = pi.newUb || {};
+        var v = inp.value.trim();
+        if (v) pi.newUb[inp.getAttribute('data-ubidx')] = v; else delete pi.newUb[inp.getAttribute('data-ubidx')];
+      });
+      inp.addEventListener('keydown', function(e){
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (inputs[i + 1]) inputs[i + 1].focus(); else inp.blur();
+      });
+    });
+  }
+
   function renderImportPreview(){
     var area = document.getElementById('importPreviewArea');
     var pi = pendingImport;
-    var plan = buildImportPlan(pi.rows, pi.fields);
+    var plan = buildImportPlan(pi.rows, pi.fields, ubOverrideOf(pi));
     var st = plan.stats;
     var sample = pi.rows.slice(0, 8);
 
@@ -1972,12 +2039,14 @@
           '<div class="stat-tile"><div class="n mono">' + plan.absent.length + '</div><div class="l">Nell\'app ma non nel file</div></div>' +
         '</div>' +
         '<ul class="import-list">' + items.join('') + '</ul>' +
+        renderNewUbPanel(pi, plan) +
         '<div class="import-opts">' +
           '<label><input type="checkbox" id="optZero"> Azzera la giacenza SAP delle righe presenti nell\'app ma assenti nel file (usa questa opzione solo se il file contiene TUTTO il magazzino, come un export SAP completo)</label>' +
         '</div>' +
         '<button class="btn btn-primary" id="btnConfirmImport">Conferma importazione</button>' +
       '</div>';
     document.getElementById('btnConfirmImport').addEventListener('click', confirmImport);
+    bindNewUbPanel();
   }
 
   function confirmImport(){
@@ -1985,7 +2054,14 @@
     if (!pendingImport) return;
     var btn = document.getElementById('btnConfirmImport');
     // ricalcolo sullo stato più recente dell'inventario (potrebbe essere cambiato dopo l'anteprima)
-    var plan = buildImportPlan(pendingImport.rows, pendingImport.fields);
+    var plan = buildImportPlan(pendingImport.rows, pendingImport.fields, ubOverrideOf(pendingImport));
+    if (newUbOps(plan).length && !pendingImport.askUb){
+      // domanda ancora senza risposta: non si importa finché l'utente non sceglie
+      toast('Rispondi prima alla domanda sulle ubicazioni dei nuovi materiali', 'err');
+      var box = document.querySelector('.newub-box');
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return;
+    }
     var zero = document.getElementById('optZero') && document.getElementById('optZero').checked;
     var now = todayISO();
 
