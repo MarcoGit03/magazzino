@@ -5,7 +5,7 @@
    Regola importante per non restare mai su una versione vecchia: la pagina e i file dell'app vengono
    SEMPRE prima richiesti alla rete (se risponde entro 4 secondi); la copia salvata serve solo quando la
    rete manca o è troppo lenta. Cambiando questa stringa si svuota la vecchia copia. */
-var CACHE = 'magazzino-rev10';
+var CACHE = 'magazzino-rev11';
 
 var LOCAL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'favicon.svg', 'favicon-32.png',
              'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
