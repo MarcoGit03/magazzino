@@ -312,6 +312,14 @@
   .newub-input{ width:100%; min-height:40px; font-size:16px; padding:6px 10px; border:1px solid var(--line-strong, var(--line)); border-radius:8px; background:var(--white); color:var(--ink); }
   @media (max-width:600px){ .newub-row{ grid-template-columns:1fr; gap:6px; } }
 
+  /* ---- Codici CER ---- */
+  .cer-badge{ display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.74rem; font-weight:700; padding:1px 7px; border-radius:6px; background:var(--paper-3); color:var(--ink-soft); white-space:nowrap; }
+  .cer-badge.haz{ background:var(--critical-soft); color:var(--critical); }
+  .cer-badge.chk{ outline:1px dashed var(--warn); }
+  .cer-card input[type=file]{ margin-top:2px; }
+  .cer-prev{ margin:8px 0; padding-left:18px; font-size:.88rem; line-height:1.5; }
+  table.dt td.c-cer{ white-space:nowrap; }
+
   /* ---- Prelievo (carrello) ---- */
   .pr-grid{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr); grid-template-areas:"search head" "search cart"; grid-template-rows:auto 1fr; gap:16px; align-items:start; }
   .pr-head{ grid-area:head; } .pr-search{ grid-area:search; } .pr-cart{ grid-area:cart; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
@@ -410,6 +418,13 @@
     .pd-sign{ display:grid; grid-template-columns:1fr 1fr; gap:16mm; margin-top:20mm; page-break-inside:avoid; }
     .pd-sign div{ border-top:1px solid #000; padding-top:1.5mm; font-size:9pt; }
     .pd-foot{ margin-top:8mm; font-size:8pt; color:#555; }
+    table.pd-table th, table.pd-table td{ font-size:9.5pt; }
+    table.pd-table td.pd-cer{ white-space:nowrap; font-size:10.5pt; }
+    .pd-haz{ font-size:7pt; font-weight:700; letter-spacing:.03em; }
+    .pd-haz-inline{ font-weight:700; }
+    .pd-cerbox{ margin-top:7mm; border:2px solid #000; padding:3mm 4mm; page-break-inside:avoid; font-size:10pt; }
+    .pd-cerbox ul{ margin:2mm 0 0; padding-left:5mm; }
+    .pd-cerbox li{ margin:1mm 0; }
   }
 
   /* ---- Cassetta medica ---- */
@@ -589,7 +604,7 @@
       <button class="pin-key" data-k="0">0</button>
       <button class="pin-key wide" data-k="back">&larr;</button>
     </div>
-    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 13</div>
+    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 14</div>
   </div>
 </div>
 
@@ -671,7 +686,7 @@
       <div class="table-wrap cards-wrap">
         <table class="dt cards">
           <thead>
-            <tr><th>Materiale</th><th>Descrizione</th><th>Divisione</th><th>Magazzino</th><th>Giacenza</th><th>Ubicazione</th></tr>
+            <tr><th>Materiale</th><th>Descrizione</th><th>CER</th><th>Divisione</th><th>Magazzino</th><th>Giacenza</th><th>Ubicazione</th></tr>
           </thead>
           <tbody id="gzTbody"></tbody>
         </table>
@@ -887,6 +902,14 @@
       </div>
 
       <div id="importPreviewArea"></div>
+
+      <div class="flow-note cer-card" id="cerCard">
+        <b>Codici CER (rifiuti)</b>
+        Carica il file con le colonne <i>Materiale</i> ed <i>EER</i> (o <i>CER</i>): il codice compare in Giacenza, in Prelievo e sul buono di prelievo, così i meccanici sanno in quale contenitore mettere il pezzo da smaltire.
+        Un foglio con le colonne <i>EER</i> e <i>Descrizione</i> (e facoltativamente <i>Pericoloso</i>) viene letto come legenda. I codici si aggiungono a quelli già caricati e non si perdono reimportando la giacenza SAP.
+        <div class="import-preview-note" id="cerInfo" style="margin:8px 0 10px;"></div>
+        <input type="file" id="cerFileInput" accept=".xlsx,.xls">
+      </div>
     </section>
 
   </main>
@@ -1127,6 +1150,7 @@
     setSyncStatus('connecting');
     initGiacenza();
     initCassetta();
+    initCer();
     initPrelievi();
     renderCart();
     initInventario();
@@ -1231,6 +1255,7 @@
     subscribeSettings();
     subscribeInventario();
     subscribeCassetta();
+    subscribeCer();
     subscribePrelievi();
     renderGiacenza();
   }
@@ -1413,7 +1438,7 @@
       if (mag && it.magazzino !== mag) return false;
       if (pred && !pred(it)) return false;
       if (!q || !String(q).trim()) return true;
-      return matchTokens(matOf(it) + ' ' + (it.descrizione || '') + ' ' + (it.ubicazione || '') + ' ' + (it.note || ''), q);
+      return matchTokens(matOf(it) + ' ' + (it.descrizione || '') + ' ' + (it.ubicazione || '') + ' ' + (it.note || '') + cerSearchText(it), q);
     }).sort(cmpMateriale);
   }
 
@@ -1458,7 +1483,7 @@
     var tbody = document.getElementById('gzTbody');
     var countEl = document.getElementById('gzCount');
     if (!dbAvailable){
-      tbody.innerHTML = emptyRow(6, 'Database non connesso', 'Controlla la configurazione (file firebase-config.js) e la connessione internet.');
+      tbody.innerHTML = emptyRow(7, 'Database non connesso', 'Controlla la configurazione (file firebase-config.js) e la connessione internet.');
       countEl.textContent = '';
       return;
     }
@@ -1478,8 +1503,8 @@
     var tot = ' · ' + nBassa + ' in scorta bassa · ' + nEsaur + ' esaurite';
     if (rows.length === 0){
       tbody.innerHTML = inventario.size
-        ? emptyRow(6, 'Nessun risultato', 'Prova un altro termine di ricerca o cambia i filtri.')
-        : emptyRow(6, 'Giacenza vuota', 'Importa il file Excel dalla sezione "Importa dati".');
+        ? emptyRow(7, 'Nessun risultato', 'Prova un altro termine di ricerca o cambia i filtri.')
+        : emptyRow(7, 'Giacenza vuota', 'Importa il file Excel dalla sezione "Importa dati".');
       countEl.textContent = inventario.size ? '0 risultati' : '';
       return;
     }
@@ -1491,12 +1516,13 @@
       return '<tr>' +
         '<td class="mono c-mat">' + esc(matOf(item)) + '</td>' +
         '<td class="cell-desc c-desc">' + esc(item.descrizione) + (item.note ? ' <span class="note-icon" title="' + esc(item.note) + '">&#128221;</span><span class="m-note">' + esc(item.note) + '</span>' : '') + '</td>' +
+        '<td class="c-meta c-cer" data-label="CER">' + (cerCodeOf(matOf(item)) ? cerBadge(matOf(item)) : '<span class="cell-muted">—</span>') + '</td>' +
         '<td class="cell-muted c-meta" data-label="Div.">' + esc(item.divisione) + '</td>' +
         '<td class="cell-muted c-meta" data-label="Mag.">' + esc(item.magazzino) + '</td>' +
         '<td class="mono c-qty"><b>' + fmtNum(item.quantita) + '</b> <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + pendingNote(item) + '</td>' +
         '<td class="c-edit c-info c-wide" data-label="Ubicazione">' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">—</span>') + '</td>' +
       '</tr>';
-    }).join('') + (total > LIST_LIMIT ? '<tr><td colspan="6" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
+    }).join('') + (total > LIST_LIMIT ? '<tr><td colspan="7" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
   }
 
   /* ============ INVENTARIO (conteggio, note, ubicazioni, soglie: area protetta) ============ */
@@ -2176,6 +2202,187 @@
     paint();
   }
 
+  /* ============ CODICI CER (EER) PER MATERIALE ============
+     Un solo documento "settings/cer":
+       { items: { '<materiale senza zeri iniziali>': '16 01 07*', ... },
+         verifica: { '<materiale>': 'nota: codice da verificare', ... },
+         legenda: [ { c: '16 01 07*', d: 'Filtri dell\'olio', p: true }, ... ],
+         aggiornatoIl, righe }
+     Il codice è legato al MATERIALE (stesso codice in tutte le divisioni/magazzini) e resta anche quando si reimporta la giacenza SAP. */
+  var cerItems = {}, cerVerifica = {}, cerLegend = {}, cerMeta = { aggiornatoIl: '', righe: 0 };
+  var cerPending = null;
+  function cerRef(){ return dbNS.doc('settings/cer'); }
+  function cerKey(m){ return String(m == null ? '' : m).trim().toUpperCase().replace(/^0+(?=.)/, ''); }
+  // "160107*", "16 01 07 *", "16.01.07*" -> "16 01 07*" (null se non è un codice a 6 cifre)
+  function normCer(v){
+    var s = String(v == null ? '' : v).trim();
+    var star = /\*/.test(s);
+    var d = s.replace(/[^0-9]/g, '');
+    if (d.length !== 6) return null;
+    return d.slice(0, 2) + ' ' + d.slice(2, 4) + ' ' + d.slice(4, 6) + (star ? '*' : '');
+  }
+  function cerCodeOf(mat){ return cerItems[cerKey(mat)] || ''; }
+  function cerDescOf(code){ var l = cerLegend[code]; return l ? l.d : ''; }
+  function cerHazardous(code){ var l = cerLegend[code]; return l ? !!l.p : /\*$/.test(code); }
+  function cerBadge(mat, code){
+    code = code || cerCodeOf(mat);
+    if (!code) return '';
+    var v = cerVerifica[cerKey(mat)];
+    var title = [cerDescOf(code), cerHazardous(code) ? 'RIFIUTO PERICOLOSO' : '', v ? 'DA VERIFICARE: ' + v : ''].filter(Boolean).join(' — ');
+    return '<span class="cer-badge' + (cerHazardous(code) ? ' haz' : '') + (v ? ' chk' : '') + '" title="' + esc(title) + '">' + esc(code) + (v ? ' ?' : '') + '</span>';
+  }
+  function cerSearchText(item){ var c = cerCodeOf(matOf(item)); return c ? ' CER ' + c + ' ' + cerDescOf(c) : ''; }
+
+  function subscribeCer(){
+    cerRef().onSnapshot(function(snap){
+      var d = snapExists(snap) ? (snap.data() || {}) : {};
+      cerItems = d.items || {}; cerVerifica = d.verifica || {};
+      cerLegend = {};
+      (Array.isArray(d.legenda) ? d.legenda : []).forEach(function(l){ if (l && l.c) cerLegend[l.c] = { d: l.d || '', p: !!l.p }; });
+      cerMeta = { aggiornatoIl: d.aggiornatoIl || '', righe: d.righe || 0 };
+      renderCerInfo();
+      if (currentScreen === 'giacenza') renderGiacenza();
+      if (currentScreen === 'prelievo') renderPrelievo();
+      if (currentScreen === 'storico') renderStorico();
+    }, dbError);
+  }
+
+  function renderCerInfo(){
+    var el = document.getElementById('cerInfo');
+    if (!el) return;
+    var n = Object.keys(cerItems).length;
+    if (!n){ el.innerHTML = 'Nessun codice CER caricato. Carica il file con le colonne <b>Materiale</b> e <b>EER</b>.'; return; }
+    var senza = 0, seen = {};
+    inventario.forEach(function(it){ var k = cerKey(matOf(it)); if (!seen[k]){ seen[k] = 1; if (!cerItems[k]) senza++; } });
+    var dv = Object.keys(cerVerifica).length;
+    el.innerHTML = '<b>' + n + '</b> materiali con codice CER' + (cerMeta.aggiornatoIl ? ' (aggiornati il ' + fmtDateIt(cerMeta.aggiornatoIl.slice(0, 10)) + ')' : '') +
+      ' &middot; ' + Object.keys(cerLegend).length + ' codici in legenda' + (dv ? ' &middot; <b>' + dv + '</b> da verificare (segnati con ?)' : '') +
+      (inventario.size ? ' &middot; materiali in giacenza <b>senza CER: ' + senza + '</b>' : '');
+  }
+
+  /* ---- lettura del file ---- */
+  var CER_COL = { 'EER': 'cer', 'CER': 'cer', 'CODICE EER': 'cer', 'CODICE CER': 'cer', 'CODICE': 'cer' };
+  function cerHeader(h){ return String(h == null ? '' : h).trim().toUpperCase().replace(/\s+/g, ' '); }
+  function readCerWorkbook(wb){
+    var out = { items: {}, verifica: {}, legenda: [], righe: 0, noCode: 0, badCode: 0, conflicts: 0, sheetName: '' };
+    var found = false;
+    wb.SheetNames.forEach(function(name){
+      var ws = wb.Sheets[name];
+      var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+      for (var i = 0; i < Math.min(aoa.length, 25); i++){
+        var mi = -1, ci = -1, di = -1, pi = -1;
+        aoa[i].forEach(function(h, c){
+          var H = cerHeader(h);
+          if (H === 'MATERIALE' || H === 'CAT.FS' || H === 'CAT FS' || H === 'CATEGORICO') mi = c;
+          else if (CER_COL[H]) ci = c;
+          else if (H === 'DESCRIZIONE' || H === 'DESCRIZIONE CER' || H === 'DESCRIZIONE EER') di = c;
+          else if (H === 'PERICOLOSO') pi = c;
+        });
+        if (ci === -1) continue;
+        if (mi !== -1){
+          // elenco materiale -> codice
+          found = true; out.sheetName = name;
+          var k, row, mat, code, cell;
+          for (k = i + 1; k < aoa.length; k++){
+            row = aoa[k];
+            mat = cerKey(row[mi]);
+            if (!mat) continue;
+            out.righe++;
+            var raw = String(row[ci] == null ? '' : row[ci]).trim();
+            if (!raw){ out.noCode++; continue; }
+            code = normCer(raw);
+            if (!code){ out.badCode++; continue; }
+            if (out.items[mat] && out.items[mat] !== code) out.conflicts++;
+            out.items[mat] = code;
+            cell = ws[XLSX.utils.encode_cell({ r: k, c: ci })];
+            if (cell && cell.c && cell.c.length && cell.c[0].t){ out.verifica[mat] = String(cell.c[0].t).trim(); }
+          }
+        } else if (di !== -1){
+          // legenda codice -> descrizione
+          for (var r = i + 1; r < aoa.length; r++){
+            var c2 = normCer(aoa[r][ci]);
+            if (!c2) continue;
+            var desc = String(aoa[r][di] == null ? '' : aoa[r][di]).trim();
+            var pv = pi !== -1 ? String(aoa[r][pi]).trim().toLowerCase() : '';
+            out.legenda.push({ c: c2, d: desc, p: pi !== -1 ? /^(s|si|sì|yes|y|1|true|vero|x)/.test(pv) : /\*$/.test(c2) });
+          }
+        } else continue;
+        break;
+      }
+    });
+    return found ? out : null;
+  }
+
+  function handleCerFile(file){
+    var reader = new FileReader();
+    reader.onload = function(e){
+      try {
+        var res = readCerWorkbook(XLSX.read(new Uint8Array(e.target.result), { type: 'array' }));
+        if (!res){ toast('Non trovo le colonne "Materiale" ed "EER" (o "CER") nel file', 'err'); return; }
+        if (!Object.keys(res.items).length){ toast('Nessun codice CER valido trovato nel file', 'err'); return; }
+        res.fileName = file.name;
+        showCerPreview(res);
+      } catch(err){
+        console.error(err);
+        toast('Impossibile leggere il file. Verifica che sia un Excel valido.', 'err');
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function showCerPreview(res){
+    var mats = Object.keys(res.items);
+    var nuovi = 0, cambiati = 0, uguali = 0;
+    mats.forEach(function(m){ if (!cerItems[m]) nuovi++; else if (cerItems[m] !== res.items[m]) cambiati++; else uguali++; });
+    var inInv = {}; inventario.forEach(function(it){ inInv[cerKey(matOf(it))] = 1; });
+    var fuori = mats.filter(function(m){ return !inInv[m]; }).length;
+    var finale = Object.assign({}, cerItems, res.items), senza = 0;
+    Object.keys(inInv).forEach(function(m){ if (!finale[m]) senza++; });
+    var codes = {}; mats.forEach(function(m){ codes[res.items[m]] = 1; });
+    var haz = Object.keys(codes).filter(function(c){ return /\*$/.test(c); }).length;
+    var nv = Object.keys(res.verifica).length;
+    var warn = [];
+    if (res.badCode) warn.push(res.badCode + ' righe con un codice non valido (servono 6 cifre, es. 16 01 07*): ignorate');
+    if (res.noCode) warn.push(res.noCode + ' righe senza codice: ignorate');
+    if (res.conflicts) warn.push(res.conflicts + ' materiali compaiono con codici diversi: vale l\'ultimo');
+    cerPending = res;
+    var ov = openModal('<h3>Importare i codici CER?</h3>' +
+      '<p class="sub">File: <b>' + esc(res.fileName || '') + '</b></p>' +
+      '<ul class="cer-prev">' +
+        '<li><b>' + mats.length + '</b> materiali con codice (' + Object.keys(codes).length + ' codici diversi, ' + haz + ' pericolosi con *)</li>' +
+        '<li>Nuovi: <b>' + nuovi + '</b> &middot; cambiati: <b>' + cambiati + '</b> &middot; già uguali: <b>' + uguali + '</b></li>' +
+        (res.legenda.length ? '<li>Legenda con descrizioni: <b>' + res.legenda.length + '</b> codici</li>' : '<li>Nessuna legenda nel file: resteranno solo i codici (usa un foglio con colonne EER e Descrizione per le descrizioni).</li>') +
+        (nv ? '<li><b>' + nv + '</b> codici segnati "da verificare" (commento nella cella): compariranno con un punto interrogativo</li>' : '') +
+        '<li>Materiali del file non presenti in giacenza: <b>' + fuori + '</b> (si salvano lo stesso)</li>' +
+        '<li>Dopo l\'import, materiali in giacenza <b>senza CER: ' + senza + '</b></li>' +
+      '</ul>' +
+      (warn.length ? '<p class="sub" style="color:var(--critical)">' + warn.map(esc).join('<br>') + '</p>' : '') +
+      '<p class="sub">I codici si aggiungono a quelli già presenti: per i materiali nel file il codice viene aggiornato, gli altri restano com\'erano.</p>' +
+      '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mOk">Importa i CER</button></div>');
+    ov.querySelector('#mCancel').addEventListener('click', function(){ cerPending = null; closeModal(); });
+    ov.querySelector('#mOk').addEventListener('click', function(){
+      var r = cerPending; cerPending = null;
+      if (!r || !dbAvailable){ closeModal(); return; }
+      var items = Object.assign({}, cerItems, r.items);
+      var verifica = Object.assign({}, cerVerifica);
+      Object.keys(r.items).forEach(function(m){ delete verifica[m]; });   // per i materiali del file valgono le note del file
+      Object.keys(r.verifica).forEach(function(m){ if (r.items[m]) verifica[m] = r.verifica[m]; });
+      var leg = {}; Object.keys(cerLegend).forEach(function(c){ leg[c] = cerLegend[c]; });
+      r.legenda.forEach(function(l){ leg[l.c] = { d: l.d, p: l.p }; });
+      var legenda = Object.keys(leg).sort().map(function(c){ return { c: c, d: leg[c].d, p: !!leg[c].p }; });
+      closeModal();
+      cerRef().set({ items: items, verifica: verifica, legenda: legenda, aggiornatoIl: todayISO(), righe: Object.keys(items).length })
+        .then(function(){ toast('Codici CER importati: ' + Object.keys(r.items).length + ' materiali', 'ok'); })
+        .catch(function(err){ console.error(err); toast('Import CER non salvato' + errMsg(err), 'err'); });
+    });
+  }
+
+  function initCer(){
+    var inp = document.getElementById('cerFileInput');
+    if (inp) inp.addEventListener('change', function(e){ var f = e.target.files[0]; if (f) handleCerFile(f); e.target.value = ''; });
+    renderCerInfo();
+  }
+
   /* ============ PRELIEVI: CARRELLO, STORICO, STAMPA, EXPORT ============
      Ogni materiale prelevato è UNA riga nella collezione "prelievi" (come una riga del file Excel):
        { v:2, cartId, seq, data ('AAAA-MM-GG'), odl, macchina, operatore, materiale, descrizione, divisione, magazzino,
@@ -2300,7 +2507,7 @@
     document.getElementById('btnPrPrint').addEventListener('click', function(){
       if (!cart.lines.length){ toast('Il carrello è vuoto: niente da stampare', 'err'); return; }
       printDoc({ bozza: true, data: cart.data, odl: cart.odl, macchina: cart.macchina, operatore: cart.operatore,
-        lines: cart.lines.map(function(l){ return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, ubicazione: l.ubicazione, um: l.um, quantita: l.qty, note: l.note }; }) });
+        lines: cart.lines.map(function(l){ return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, ubicazione: l.ubicazione, um: l.um, quantita: l.qty, note: l.note, cer: cerCodeOf(l.materiale) }; }) });
     });
     document.getElementById('btnPrClear').addEventListener('click', function(){
       if (!cart.lines.length) return;
@@ -2358,10 +2565,10 @@
     box.innerHTML = rows.slice(0, PR_RES_LIMIT).map(function(it){
       var av = availOf(it), pend = pendingQty(it.id), inCart = cartLine(it.id);
       var cls = av <= 0 ? ' zero' : (av <= itemThreshold(it) ? ' low' : '');
-      var meta = [it.divisione ? 'Div. ' + it.divisione : '', it.magazzino ? 'Mag. ' + it.magazzino : ''].filter(Boolean).join(' · ');
+      var meta = [it.divisione ? 'Div. ' + it.divisione : '', it.magazzino ? 'Mag. ' + it.magazzino : ''].filter(Boolean).map(esc).join(' · ') + (cerCodeOf(matOf(it)) ? ' · CER ' + cerBadge(matOf(it)) : '');
       return '<div class="pr-res">' +
         '<div class="pr-res-main"><div class="pr-res-top"><span class="mono">' + esc(matOf(it)) + '</span>' + (it.ubicazione ? '<span class="pr-res-ub">' + esc(it.ubicazione) + '</span>' : '') + '</div>' +
-          '<div class="pr-res-desc">' + esc(it.descrizione) + '</div><div class="pr-res-meta">' + esc(meta) + '</div></div>' +
+          '<div class="pr-res-desc">' + esc(it.descrizione) + '</div><div class="pr-res-meta">' + meta + '</div></div>' +
         '<div class="pr-res-side"><div><div class="pr-avail' + cls + '">Disp. ' + fmtNum(av) + ' ' + esc(it.um) + '</div>' +
           '<div class="pr-res-sub">SAP ' + fmtNum(it.quantita) + (pend ? ' · da scaricare ' + fmtNum(pend) : '') + (inCart ? ' · nel carrello ' + fmtNum(inCart.qty) : '') + '</div></div>' +
           '<button class="btn btn-primary" type="button" data-add="' + esc(it.id) + '">+ Aggiungi</button></div>' +
@@ -2385,7 +2592,7 @@
         else { var av = availOf(item); if (l.qty > av) warn = 'Oltre il disponibile (' + fmtNum(av) + ' ' + (item.um || '') + ')'; }
         var meta = [l.divisione ? 'Div. ' + l.divisione : '', l.magazzino ? 'Mag. ' + l.magazzino : '', l.ubicazione || ''].filter(Boolean).join(' · ');
         return '<div class="pr-line">' +
-          '<div><div class="pr-line-top"><span class="mono">' + esc(l.materiale) + '</span></div><div class="pr-line-desc">' + esc(l.descrizione) + '</div><div class="pr-line-meta">' + esc(meta) + '</div>' + (l.note ? '<div class="pr-line-note">Note: ' + esc(l.note) + '</div>' : '') +
+          '<div><div class="pr-line-top"><span class="mono">' + esc(l.materiale) + '</span></div><div class="pr-line-desc">' + esc(l.descrizione) + '</div><div class="pr-line-meta">' + esc(meta) + (cerCodeOf(l.materiale) ? ' · CER ' + cerBadge(l.materiale) : '') + '</div>' + (l.note ? '<div class="pr-line-note">Note: ' + esc(l.note) + '</div>' : '') +
             (warn ? '<div class="pr-line-warn">&#9888; ' + esc(warn) + '</div>' : '') + '</div>' +
           '<div class="pr-line-qty">' + fmtNum(l.qty) + ' <span class="cell-muted">' + esc(l.um) + '</span></div>' +
           '<div class="pr-line-btns"><button class="btn btn-sm" type="button" data-ce="' + esc(l.itemId) + '"' + (item ? '' : ' disabled') + '>Modifica quantità</button>' +
@@ -2478,7 +2685,7 @@
       var id = newPrelId('p') + i;
       var rec = { v: 2, cartId: cartId, seq: i, data: hdr.data, odl: hdr.odl, macchina: hdr.macchina, operatore: hdr.operatore,
         materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, um: l.um, ubicazione: l.ubicazione,
-        quantita: l.qty, note: l.note || '', itemId: l.itemId, esportato: false, creatoIl: now, aggiornatoIl: now };
+        quantita: l.qty, note: l.note || '', cer: cerCodeOf(l.materiale), itemId: l.itemId, esportato: false, creatoIl: now, aggiornatoIl: now };
       batch.set(dbNS.collection('prelievi').doc(id), rec);
       recs.push(Object.assign({ id: id }, rec));
     });
@@ -2499,7 +2706,7 @@
     var r0 = recs[0];
     return { bozza: !!bozza, id: r0.cartId, data: r0.data, odl: r0.odl, macchina: r0.macchina, operatore: r0.operatore,
       lines: recs.slice().sort(function(a, b){ return (a.seq || 0) - (b.seq || 0); }).map(function(r){
-        return { materiale: r.materiale, descrizione: r.descrizione, divisione: r.divisione, magazzino: r.magazzino, ubicazione: r.ubicazione, um: r.um, quantita: r.quantita, note: r.note || '' };
+        return { materiale: r.materiale, descrizione: r.descrizione, divisione: r.divisione, magazzino: r.magazzino, ubicazione: r.ubicazione, um: r.um, quantita: r.quantita, note: r.note || '', cer: r.cer || cerCodeOf(r.materiale) };
       }) };
   }
   function showPrelievoDone(recs){
@@ -2516,13 +2723,20 @@
     var area = document.getElementById('printArea');
     var now = new Date();
     var rows = doc.lines.map(function(l, i){
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.materiale) + '</td><td>' + esc(l.descrizione) + '</td><td>' + esc(l.divisione) + '</td><td>' + esc(l.magazzino) + '</td><td>' + esc(l.ubicazione || '') + '</td><td>' + esc(l.note || '') + '</td><td class="pd-q">' + fmtNum(l.quantita) + ' ' + esc(l.um || '') + '</td></tr>';
+      var cer = l.cer ? '<b>' + esc(l.cer) + '</b>' + (cerHazardous(l.cer) ? '<div class="pd-haz">PERICOLOSO</div>' : '') : '';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.materiale) + '</td><td>' + esc(l.descrizione) + '</td><td class="pd-cer">' + cer + '</td><td>' + esc([l.divisione, l.magazzino].filter(Boolean).join(' / ')) + '</td><td>' + esc(l.ubicazione || '') + '</td><td>' + esc(l.note || '') + '</td><td class="pd-q">' + fmtNum(l.quantita) + ' ' + esc(l.um || '') + '</td></tr>';
     }).join('');
+    var codes = [];
+    doc.lines.forEach(function(l){ if (l.cer && codes.indexOf(l.cer) === -1) codes.push(l.cer); });
+    codes.sort();
+    var cerBox = codes.length ? '<div class="pd-cerbox"><b>Pezzi da smaltire: metti il rifiuto nel contenitore del suo codice CER</b><ul>' +
+      codes.map(function(c){ return '<li><b>' + esc(c) + '</b> &mdash; ' + esc(cerDescOf(c) || 'vedi elenco CER') + (cerHazardous(c) ? ' <span class="pd-haz-inline">(RIFIUTO PERICOLOSO)</span>' : '') + '</li>'; }).join('') + '</ul></div>' : '';
     var d = doc.data ? fmtDateIt(parseDateCell(doc.data) || '') || esc(doc.data) : '';
     area.innerHTML = '<h1 class="pd-title">Buono di prelievo materiale</h1>' +
       '<p class="pd-sub">' + (doc.bozza ? 'Bozza: prelievo non ancora registrato nell\'app' : 'Prelievo registrato') + ' &middot; stampato il ' + now.toLocaleDateString('it-IT') + ' alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</p>' +
       '<div class="pd-meta"><div><span>Data</span>' + d + '</div><div><span>ODL</span>' + esc(doc.odl || '') + '</div><div><span>Macchina</span>' + esc(doc.macchina || '') + '</div><div><span>Operatore</span>' + esc(doc.operatore || '') + '</div></div>' +
-      '<table class="pd-table"><thead><tr><th>N.</th><th>Cat.FS</th><th>Descrizione</th><th>Div.</th><th>Mag.</th><th>Ubicazione</th><th>Note</th><th>Quantità</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="pd-table"><thead><tr><th>N.</th><th>Cat.FS</th><th>Descrizione</th><th>CER</th><th>Div. / Mag.</th><th>Ubic.</th><th>Note</th><th>Quantità</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      cerBox +
       '<div class="pd-sign"><div>Firma operatore</div><div>Firma magazzino</div></div>';
     window.print();
   }
@@ -2576,7 +2790,7 @@
         '<td class="c-edit c-info" data-label="ODL">' + esc(r.odl) + '</td>' +
         '<td class="c-edit c-info" data-label="Macchina">' + esc(r.macchina) + '</td>' +
         '<td class="mono c-mat">' + esc(r.materiale) + '</td>' +
-        '<td class="cell-desc c-desc">' + esc(r.descrizione) + (r.note ? '<div class="st-note">Note: ' + esc(r.note) + '</div>' : '') + '</td>' +
+        '<td class="cell-desc c-desc">' + esc(r.descrizione) + ((r.cer || cerCodeOf(r.materiale)) ? '<div class="st-note">CER ' + cerBadge(r.materiale, r.cer || cerCodeOf(r.materiale)) + '</div>' : '') + (r.note ? '<div class="st-note">Note: ' + esc(r.note) + '</div>' : '') + '</td>' +
         '<td class="cell-muted c-meta" data-label="Div. / Mag.">' + esc([r.divisione, r.magazzino].filter(Boolean).join(' · ')) + '</td>' +
         '<td class="mono c-qty"><b>' + fmtNum(r.quantita) + '</b> <span class="cell-muted">' + esc(r.um) + '</span></td>' +
         '<td class="c-edit c-info" data-label="Operatore">' + esc(r.operatore) + '</td>' +
