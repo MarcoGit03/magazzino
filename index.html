@@ -342,6 +342,8 @@
   .pr-line-desc{ font-size:.88rem; line-height:1.3; overflow-wrap:anywhere; }
   .pr-line-meta{ font-size:.74rem; color:var(--ink-faint); }
   .pr-line-qty{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.15rem; text-align:right; white-space:nowrap; grid-row:1 / span 2; grid-column:2; }
+  .pr-line-note{ font-size:.8rem; color:var(--ink-soft); overflow-wrap:anywhere; }
+  .st-note{ font-size:.78rem; color:var(--ink-soft); margin-top:2px; overflow-wrap:anywhere; }
   .pr-line-warn{ font-size:.76rem; color:var(--critical); font-weight:600; }
   .pr-line-btns{ grid-column:1 / -1; display:flex; gap:6px; margin-top:2px; }
   .pr-empty{ color:var(--ink-faint); font-size:.88rem; padding:14px 0; text-align:center; }
@@ -587,7 +589,7 @@
       <button class="pin-key" data-k="0">0</button>
       <button class="pin-key wide" data-k="back">&larr;</button>
     </div>
-    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 12</div>
+    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 13</div>
   </div>
 </div>
 
@@ -2177,7 +2179,7 @@
   /* ============ PRELIEVI: CARRELLO, STORICO, STAMPA, EXPORT ============
      Ogni materiale prelevato è UNA riga nella collezione "prelievi" (come una riga del file Excel):
        { v:2, cartId, seq, data ('AAAA-MM-GG'), odl, macchina, operatore, materiale, descrizione, divisione, magazzino,
-         um, ubicazione, quantita, itemId, esportato (bool), creatoIl, aggiornatoIl }
+         um, ubicazione, quantita, note, itemId, esportato (bool), creatoIl, aggiornatoIl }
      Le righe dello stesso prelievo (carrello) hanno lo stesso cartId.
      La giacenza SAP NON viene mai modificata: "disponibile" = giacenza SAP - prelievi non ancora esportati/scaricati in SAP,
      calcolato ogni volta. Così modificare o eliminare una riga aggiusta tutto da solo. */
@@ -2197,7 +2199,7 @@
       if (!o || typeof o !== 'object') return;
       cart.operatore = String(o.operatore || ''); cart.macchina = String(o.macchina || ''); cart.odl = String(o.odl || '');
       cart.dataCustom = !!o.dataCustom; cart.data = cart.dataCustom ? String(o.data || '') : '';
-      cart.lines = (Array.isArray(o.lines) ? o.lines : []).filter(function(l){ return l && typeof l.itemId === 'string' && typeof l.qty === 'number' && l.qty > 0; });
+      cart.lines = (Array.isArray(o.lines) ? o.lines : []).filter(function(l){ return l && typeof l.itemId === 'string' && typeof l.qty === 'number' && l.qty > 0; }).map(function(l){ l.note = String(l.note || ''); return l; });
     } catch(e){}
   }
   function saveCart(){ lsSet(CART_KEY, JSON.stringify(cart)); }
@@ -2298,7 +2300,7 @@
     document.getElementById('btnPrPrint').addEventListener('click', function(){
       if (!cart.lines.length){ toast('Il carrello è vuoto: niente da stampare', 'err'); return; }
       printDoc({ bozza: true, data: cart.data, odl: cart.odl, macchina: cart.macchina, operatore: cart.operatore,
-        lines: cart.lines.map(function(l){ return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, ubicazione: l.ubicazione, um: l.um, quantita: l.qty }; }) });
+        lines: cart.lines.map(function(l){ return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, ubicazione: l.ubicazione, um: l.um, quantita: l.qty, note: l.note }; }) });
     });
     document.getElementById('btnPrClear').addEventListener('click', function(){
       if (!cart.lines.length) return;
@@ -2383,7 +2385,7 @@
         else { var av = availOf(item); if (l.qty > av) warn = 'Oltre il disponibile (' + fmtNum(av) + ' ' + (item.um || '') + ')'; }
         var meta = [l.divisione ? 'Div. ' + l.divisione : '', l.magazzino ? 'Mag. ' + l.magazzino : '', l.ubicazione || ''].filter(Boolean).join(' · ');
         return '<div class="pr-line">' +
-          '<div><div class="pr-line-top"><span class="mono">' + esc(l.materiale) + '</span></div><div class="pr-line-desc">' + esc(l.descrizione) + '</div><div class="pr-line-meta">' + esc(meta) + '</div>' +
+          '<div><div class="pr-line-top"><span class="mono">' + esc(l.materiale) + '</span></div><div class="pr-line-desc">' + esc(l.descrizione) + '</div><div class="pr-line-meta">' + esc(meta) + '</div>' + (l.note ? '<div class="pr-line-note">Note: ' + esc(l.note) + '</div>' : '') +
             (warn ? '<div class="pr-line-warn">&#9888; ' + esc(warn) + '</div>' : '') + '</div>' +
           '<div class="pr-line-qty">' + fmtNum(l.qty) + ' <span class="cell-muted">' + esc(l.um) + '</span></div>' +
           '<div class="pr-line-btns"><button class="btn btn-sm" type="button" data-ce="' + esc(l.itemId) + '"' + (item ? '' : ' disabled') + '>Modifica quantità</button>' +
@@ -2419,7 +2421,8 @@
         (line && !isSet ? '<br>Già nel carrello: <b>' + fmtNum(line.qty) + '</b> &mdash; la quantità che scrivi si somma' : '') + '</p>' +
       '<div class="modal-fields"><div class="field"><label>' + (isSet ? 'Quantità nel carrello' : 'Quantità da aggiungere') + ' (' + esc(item.um || 'pezzi') + ')</label>' +
         '<input class="input" id="qtyVal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + (isSet ? esc(line.qty) : '1') + '"></div>' +
-        '<p class="qty-hint" id="qtyHint"></p></div>' +
+        '<p class="qty-hint" id="qtyHint"></p>' +
+        '<div class="field"><label>Note (seriali, lotto, altro) &mdash; facoltativo</label><input class="input" id="qtyNote" type="text" autocomplete="off" maxlength="300" value="' + esc(line ? line.note || '' : '') + '"></div></div>' +
       '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mSave">' + (isSet ? 'Salva' : 'Aggiungi al carrello') + '</button></div>');
     var input = overlay.querySelector('#qtyVal'), hint = overlay.querySelector('#qtyHint');
     function refreshHint(){
@@ -2432,15 +2435,16 @@
     input.addEventListener('input', refreshHint);
     refreshHint();
     input.focus(); input.select();
-    input.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); overlay.querySelector('#mSave').click(); } });
+    [input, overlay.querySelector('#qtyNote')].forEach(function(el){ el.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); overlay.querySelector('#mSave').click(); } }); });
     overlay.querySelector('#mCancel').addEventListener('click', closeModal);
     overlay.querySelector('#mSave').addEventListener('click', function(){
       var n = parseQty(input.value);
       if (n === null || n <= 0){ toast('Quantità non valida', 'err'); return; }
       n = round3(n);
+      var note = overlay.querySelector('#qtyNote').value.trim();
       closeModal();
-      if (line){ line.qty = isSet ? n : round3(line.qty + n); }
-      else cart.lines.push({ itemId: item.id, qty: n, materiale: matOf(item), descrizione: item.descrizione || '', divisione: item.divisione || '', magazzino: item.magazzino || '', um: item.um || '', ubicazione: item.ubicazione || '' });
+      if (line){ line.qty = isSet ? n : round3(line.qty + n); line.note = note; }
+      else cart.lines.push({ itemId: item.id, qty: n, materiale: matOf(item), descrizione: item.descrizione || '', divisione: item.divisione || '', magazzino: item.magazzino || '', um: item.um || '', ubicazione: item.ubicazione || '', note: note });
       saveCart(); renderCart(); renderResults();
       toast((isSet ? 'Quantità aggiornata: ' : 'Nel carrello: ') + matOf(item) + ' × ' + fmtNum(cartLine(item.id).qty), 'ok');
     });
@@ -2474,7 +2478,7 @@
       var id = newPrelId('p') + i;
       var rec = { v: 2, cartId: cartId, seq: i, data: hdr.data, odl: hdr.odl, macchina: hdr.macchina, operatore: hdr.operatore,
         materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, um: l.um, ubicazione: l.ubicazione,
-        quantita: l.qty, itemId: l.itemId, esportato: false, creatoIl: now, aggiornatoIl: now };
+        quantita: l.qty, note: l.note || '', itemId: l.itemId, esportato: false, creatoIl: now, aggiornatoIl: now };
       batch.set(dbNS.collection('prelievi').doc(id), rec);
       recs.push(Object.assign({ id: id }, rec));
     });
@@ -2495,7 +2499,7 @@
     var r0 = recs[0];
     return { bozza: !!bozza, id: r0.cartId, data: r0.data, odl: r0.odl, macchina: r0.macchina, operatore: r0.operatore,
       lines: recs.slice().sort(function(a, b){ return (a.seq || 0) - (b.seq || 0); }).map(function(r){
-        return { materiale: r.materiale, descrizione: r.descrizione, divisione: r.divisione, magazzino: r.magazzino, ubicazione: r.ubicazione, um: r.um, quantita: r.quantita };
+        return { materiale: r.materiale, descrizione: r.descrizione, divisione: r.divisione, magazzino: r.magazzino, ubicazione: r.ubicazione, um: r.um, quantita: r.quantita, note: r.note || '' };
       }) };
   }
   function showPrelievoDone(recs){
@@ -2512,13 +2516,13 @@
     var area = document.getElementById('printArea');
     var now = new Date();
     var rows = doc.lines.map(function(l, i){
-      return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.materiale) + '</td><td>' + esc(l.descrizione) + '</td><td>' + esc(l.divisione) + '</td><td>' + esc(l.magazzino) + '</td><td>' + esc(l.ubicazione || '') + '</td><td class="pd-q">' + fmtNum(l.quantita) + ' ' + esc(l.um || '') + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.materiale) + '</td><td>' + esc(l.descrizione) + '</td><td>' + esc(l.divisione) + '</td><td>' + esc(l.magazzino) + '</td><td>' + esc(l.ubicazione || '') + '</td><td>' + esc(l.note || '') + '</td><td class="pd-q">' + fmtNum(l.quantita) + ' ' + esc(l.um || '') + '</td></tr>';
     }).join('');
     var d = doc.data ? fmtDateIt(parseDateCell(doc.data) || '') || esc(doc.data) : '';
     area.innerHTML = '<h1 class="pd-title">Buono di prelievo materiale</h1>' +
       '<p class="pd-sub">' + (doc.bozza ? 'Bozza: prelievo non ancora registrato nell\'app' : 'Prelievo registrato') + ' &middot; stampato il ' + now.toLocaleDateString('it-IT') + ' alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</p>' +
       '<div class="pd-meta"><div><span>Data</span>' + d + '</div><div><span>ODL</span>' + esc(doc.odl || '') + '</div><div><span>Macchina</span>' + esc(doc.macchina || '') + '</div><div><span>Operatore</span>' + esc(doc.operatore || '') + '</div></div>' +
-      '<table class="pd-table"><thead><tr><th>N.</th><th>Cat.FS</th><th>Descrizione</th><th>Div.</th><th>Mag.</th><th>Ubicazione</th><th>Quantità</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="pd-table"><thead><tr><th>N.</th><th>Cat.FS</th><th>Descrizione</th><th>Div.</th><th>Mag.</th><th>Ubicazione</th><th>Note</th><th>Quantità</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="pd-sign"><div>Firma operatore</div><div>Firma magazzino</div></div>';
     window.print();
   }
@@ -2534,7 +2538,7 @@
       if (from && r.data < from) return false;
       if (to && r.data > to) return false;
       if (!words.length) return true;
-      var hay = [r.materiale, r.descrizione, r.odl, r.macchina, r.operatore, r.divisione, r.magazzino, r.ubicazione].join(' ').toLowerCase();
+      var hay = [r.materiale, r.descrizione, r.odl, r.macchina, r.operatore, r.divisione, r.magazzino, r.ubicazione, r.note].join(' ').toLowerCase();
       return words.every(function(w){ return hay.indexOf(w) !== -1; });
     });
   }
@@ -2572,7 +2576,7 @@
         '<td class="c-edit c-info" data-label="ODL">' + esc(r.odl) + '</td>' +
         '<td class="c-edit c-info" data-label="Macchina">' + esc(r.macchina) + '</td>' +
         '<td class="mono c-mat">' + esc(r.materiale) + '</td>' +
-        '<td class="cell-desc c-desc">' + esc(r.descrizione) + '</td>' +
+        '<td class="cell-desc c-desc">' + esc(r.descrizione) + (r.note ? '<div class="st-note">Note: ' + esc(r.note) + '</div>' : '') + '</td>' +
         '<td class="cell-muted c-meta" data-label="Div. / Mag.">' + esc([r.divisione, r.magazzino].filter(Boolean).join(' · ')) + '</td>' +
         '<td class="mono c-qty"><b>' + fmtNum(r.quantita) + '</b> <span class="cell-muted">' + esc(r.um) + '</span></td>' +
         '<td class="c-edit c-info" data-label="Operatore">' + esc(r.operatore) + '</td>' +
@@ -2607,6 +2611,7 @@
           '<div class="field"><label>Operatore</label><input class="input" id="eOp" type="text" list="prOpList" autocomplete="off" value="' + esc(r.operatore) + '"></div></div>' +
         '<div class="field-row"><div class="field"><label>Quantità (' + esc(r.um || 'pezzi') + ')</label><input class="input" id="eQty" type="text" inputmode="decimal" autocomplete="off" value="' + esc(r.quantita) + '"></div>' +
           '<div class="field"><label>Stato</label><select class="input" id="eStato"><option value="da"' + (r.esportato ? '' : ' selected') + '>Da esportare</option><option value="esp"' + (r.esportato ? ' selected' : '') + '>Già esportato</option></select></div></div>' +
+        '<div class="field"><label>Note (seriali, lotto, altro)</label><input class="input" id="eNote" type="text" autocomplete="off" maxlength="300" value="' + esc(r.note || '') + '"></div>' +
         (sib.length ? '<label style="display:flex; gap:8px; align-items:flex-start; font-size:.84rem;"><input type="checkbox" id="eAll" checked style="margin-top:3px;"> <span>Applica data, ODL, macchina e operatore anche alle altre ' + sib.length + (sib.length === 1 ? ' riga' : ' righe') + ' dello stesso prelievo (la quantità e lo stato restano solo di questa riga)</span></label>' : '') +
       '</div><div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mSave">Salva</button></div>');
     ov.querySelector('#mCancel').addEventListener('click', closeModal);
@@ -2619,7 +2624,7 @@
       if (q === null || q <= 0){ toast('Quantità non valida', 'err'); return; }
       var now = todayISO();
       var head = { data: data, odl: odl, macchina: mac, operatore: op };
-      var mine = Object.assign({}, head, { quantita: round3(q), esportato: ov.querySelector('#eStato').value === 'esp', aggiornatoIl: now });
+      var mine = Object.assign({}, head, { quantita: round3(q), note: ov.querySelector('#eNote').value.trim(), esportato: ov.querySelector('#eStato').value === 'esp', aggiornatoIl: now });
       var all = ov.querySelector('#eAll');
       var batch = dbNS.batch();
       batch.update(prelRef(r.id), mine);
@@ -2645,7 +2650,7 @@
   }
 
   /* ---- esportazione: colonne nell'ordine richiesto (Operatore in fondo) ---- */
-  var PREL_COLS = ['Data', 'Odl', 'Macchina', 'Cat.FS', 'Descrizione', 'Divisione', 'Magazzino', 'Quantità', 'Operatore'];
+  var PREL_COLS = ['Data', 'Odl', 'Macchina', 'Cat.FS', 'Descrizione', 'Divisione', 'Magazzino', 'Quantità', 'Operatore', 'Note'];
   function numIfPlain(v){ v = String(v == null ? '' : v); return /^[1-9]\d{0,14}$/.test(v) ? Number(v) : v; }   // codici solo numeri restano numeri, con zeri iniziali restano testo
   function buildPrelieviWorkbook(rows){
     var sorted = rows.slice().sort(function(a, b){
@@ -2657,10 +2662,10 @@
     var out = sorted.map(function(r){
       var p = String(r.data).split('-').map(Number);
       return { 'Data': new Date(Date.UTC(p[0], p[1] - 1, p[2])), 'Odl': numIfPlain(r.odl), 'Macchina': r.macchina || '', 'Cat.FS': numIfPlain(r.materiale),
-        'Descrizione': r.descrizione || '', 'Divisione': r.divisione || '', 'Magazzino': r.magazzino || '', 'Quantità': Number(r.quantita) || 0, 'Operatore': r.operatore || '' };
+        'Descrizione': r.descrizione || '', 'Divisione': r.divisione || '', 'Magazzino': r.magazzino || '', 'Quantità': Number(r.quantita) || 0, 'Operatore': r.operatore || '', 'Note': r.note || '' };
     });
     var ws = XLSX.utils.json_to_sheet(out, { header: PREL_COLS, cellDates: true });
-    ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 44 }, { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 18 }];
+    ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 44 }, { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 18 }, { wch: 30 }];
     for (var i = 1; i <= out.length; i++){
       var c = ws[XLSX.utils.encode_cell({ r: i, c: 0 })];
       if (c && c.t === 'd') c.z = 'dd/mm/yyyy';
