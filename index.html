@@ -312,6 +312,104 @@
   .newub-input{ width:100%; min-height:40px; font-size:16px; padding:6px 10px; border:1px solid var(--line-strong, var(--line)); border-radius:8px; background:var(--white); color:var(--ink); }
   @media (max-width:600px){ .newub-row{ grid-template-columns:1fr; gap:6px; } }
 
+  /* ---- Prelievo (carrello) ---- */
+  .pr-grid{ display:grid; grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr); grid-template-areas:"search head" "search cart"; grid-template-rows:auto 1fr; gap:16px; align-items:start; }
+  .pr-head{ grid-area:head; } .pr-search{ grid-area:search; } .pr-cart{ grid-area:cart; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; }
+  .pr-box{ background:var(--white); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; min-width:0; }
+  .pr-box h3{ margin:0 0 12px; font-size:.98rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pr-step{ width:22px; height:22px; border-radius:50%; background:var(--accent); color:#fff; font-size:.78rem; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
+  .pr-hint{ font-weight:400; font-size:.76rem; color:var(--ink-faint); }
+  .pr-count{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:.8rem; font-weight:700; color:var(--ink-soft); }
+  .pr-fields{ display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .pr-fields .input.invalid{ border-color:var(--critical); box-shadow:0 0 0 2px var(--critical-soft); }
+  .pr-info{ margin:8px 0 0; font-size:.8rem; color:var(--ink-faint); min-height:1em; }
+  .pr-results{ display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .pr-res{ display:flex; gap:12px; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); }
+  .pr-res-main{ min-width:0; flex:1 1 auto; }
+  .pr-res-top{ font-size:.98rem; }
+  .pr-res-top .mono{ font-weight:700; }
+  .pr-res-ub{ margin-left:8px; font-size:.78rem; color:var(--ink-soft); }
+  .pr-res-desc{ font-size:.9rem; line-height:1.3; overflow-wrap:anywhere; }
+  .pr-res-meta{ font-size:.74rem; color:var(--ink-faint); margin-top:2px; }
+  .pr-res-side{ flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px; text-align:right; }
+  .pr-avail{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:.95rem; }
+  .pr-avail.low{ color:var(--warn); } .pr-avail.zero{ color:var(--critical); }
+  .pr-res-sub{ font-size:.72rem; color:var(--ink-faint); }
+  .pr-line{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .pr-line:last-child{ border-bottom:0; }
+  .pr-line-top{ font-size:.95rem; }
+  .pr-line-top .mono{ font-weight:700; }
+  .pr-line-desc{ font-size:.88rem; line-height:1.3; overflow-wrap:anywhere; }
+  .pr-line-meta{ font-size:.74rem; color:var(--ink-faint); }
+  .pr-line-qty{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:1.15rem; text-align:right; white-space:nowrap; grid-row:1 / span 2; grid-column:2; }
+  .pr-line-warn{ font-size:.76rem; color:var(--critical); font-weight:600; }
+  .pr-line-btns{ grid-column:1 / -1; display:flex; gap:6px; margin-top:2px; }
+  .pr-empty{ color:var(--ink-faint); font-size:.88rem; padding:14px 0; text-align:center; }
+  .pr-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .pr-actions .btn{ flex:1 1 0; justify-content:center; }
+  .pr-confirm{ flex:1 1 100% !important; min-height:48px; font-size:1rem; }
+  .pr-note{ font-size:.74rem; color:var(--ink-faint); margin:10px 0 0; line-height:1.4; }
+  .pr-float{ position:sticky; bottom:10px; z-index:30; width:100%; justify-content:center; min-height:50px; margin-top:12px; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  .pr-float[hidden]{ display:none; }
+  .pr-done b{ font-size:1.05rem; }
+  .pr-done-list{ margin:10px 0 0; padding:0; list-style:none; font-size:.86rem; max-height:220px; overflow:auto; }
+  .pr-done-list li{ padding:5px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; }
+  .qty-hint{ margin:6px 0 0; font-size:.8rem; color:var(--ink-soft); min-height:1.2em; }
+  .qty-hint.over{ color:var(--critical); font-weight:700; }
+  @media (max-width:1000px){
+    .pr-grid{ grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "search" "cart"; grid-template-rows:none; }
+    .pr-cart{ position:static; max-height:none; overflow:visible; }
+  }
+  @media (min-width:1001px){ .pr-float{ display:none !important; } }
+  @media (max-width:520px){
+    .pr-fields{ grid-template-columns:1fr; }
+    .pr-res{ flex-direction:column; align-items:stretch; gap:8px; }
+    .pr-res-side{ flex-direction:row; justify-content:space-between; align-items:center; text-align:left; }
+    .pr-res-side .btn{ min-height:46px; min-width:130px; justify-content:center; }
+    .pr-line-btns .btn{ flex:1 1 0; justify-content:center; min-height:42px; }
+  }
+
+  /* ---- Storico prelievi ---- */
+  .st-date{ flex:0 0 auto; min-width:150px; margin:0; }
+  .st-date label{ font-size:.66rem; }
+  table.dt.stor tbody tr.cart-start td{ border-top:2px solid var(--line-strong, var(--line)); }
+  .st-state.done{ background:var(--paper-3); color:var(--ink-soft); }
+  @media (min-width:901px){
+    table.dt.stor th, table.dt.stor td{ padding-left:7px; padding-right:7px; }
+    table.dt.stor td.c-act{ white-space:normal; }
+    table.dt.stor td.c-act .btn{ display:block; width:100%; margin:0 0 4px; text-align:center; }
+    table.dt.stor td.c-act .btn:last-child{ margin-bottom:0; }
+    table.dt.stor .st-state{ white-space:normal; }
+  }
+  @media (max-width:760px){
+    .st-date{ flex:1 1 calc(50% - 4px); min-width:0; }
+  }
+  @media (max-width:900px){
+    table.dt.cards.stor tbody tr.cart-start{ border-top:3px solid var(--accent); }
+  }
+
+  /* ---- Stampa del buono di prelievo ---- */
+  #printArea{ display:none; }
+  @media print{
+    @page{ size:A4; margin:14mm; }
+    html, body{ height:auto !important; overflow:visible !important; background:#fff !important; }
+    body > *:not(#printArea){ display:none !important; }
+    #printArea{ display:block !important; color:#000; font-family:Arial, Helvetica, sans-serif; font-size:11pt; }
+    .pd-title{ font-size:19pt; font-weight:700; margin:0 0 1mm; }
+    .pd-sub{ font-size:9pt; color:#444; margin:0 0 7mm; }
+    .pd-meta{ display:grid; grid-template-columns:1fr 1fr; gap:4mm 10mm; margin-bottom:8mm; }
+    .pd-meta div{ border-bottom:1px solid #000; padding:1mm 0 1.5mm; min-height:9mm; font-size:12pt; font-weight:700; }
+    .pd-meta span{ display:block; font-size:7.5pt; font-weight:400; text-transform:uppercase; letter-spacing:.04em; color:#444; }
+    table.pd-table{ width:100%; border-collapse:collapse; }
+    table.pd-table th, table.pd-table td{ border:1px solid #000; padding:2mm 2.5mm; text-align:left; font-size:10pt; vertical-align:top; }
+    table.pd-table th{ background:#e8e8e8; -webkit-print-color-adjust:exact; print-color-adjust:exact; font-size:8.5pt; text-transform:uppercase; }
+    table.pd-table td.pd-q{ text-align:right; font-weight:700; white-space:nowrap; }
+    table.pd-table tr{ page-break-inside:avoid; }
+    .pd-sign{ display:grid; grid-template-columns:1fr 1fr; gap:16mm; margin-top:20mm; page-break-inside:avoid; }
+    .pd-sign div{ border-top:1px solid #000; padding-top:1.5mm; font-size:9pt; }
+    .pd-foot{ margin-top:8mm; font-size:8pt; color:#555; }
+  }
+
   /* ---- Cassetta medica ---- */
   .nav-item{ position:relative; }
   tr.row-soon td{ background:var(--warn-soft); }
@@ -323,35 +421,6 @@
   .cass-btns{ display:flex; gap:6px; flex-wrap:wrap; }
   .modal-fields .field-row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   @media (max-width:520px){ .modal-fields .field-row{ grid-template-columns:1fr; } }
-
-  /* ---- Conta ---- */
-  .ct-setup{ padding:18px; max-width:760px; }
-  .ct-filters{ display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
-  .ct-start{ width:100%; justify-content:center; min-height:48px; font-size:1rem; }
-  .ct-top{ display:flex; align-items:center; gap:12px; margin-bottom:12px; max-width:640px; }
-  .ct-top #ctProg{ font-weight:700; font-size:.9rem; white-space:nowrap; }
-  .ct-bar{ flex:1; height:8px; border-radius:99px; background:var(--paper-3); overflow:hidden; }
-  .ct-bar i{ display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
-  .ct-card{ background:var(--white); border:1px solid var(--line); border-radius:16px; padding:20px; max-width:640px; box-shadow:var(--shadow); }
-  .ct-mat{ font-size:1.7rem; font-weight:700; overflow-wrap:anywhere; }
-  .ct-desc{ font-size:1.02rem; margin:4px 0 6px; line-height:1.35; }
-  .ct-meta{ font-size:.82rem; color:var(--ink-soft); margin-bottom:14px; }
-  .ct-boxes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
-  .ct-box{ background:var(--paper-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:4px; align-items:flex-start; }
-  .ct-box .lbl{ font-size:.64rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-faint); }
-  .ct-box b{ font-size:1.3rem; overflow-wrap:anywhere; }
-  .ct-note{ display:flex; justify-content:space-between; gap:10px; align-items:center; font-size:.85rem; margin-bottom:10px; padding:8px 12px; background:var(--paper-2); border-radius:10px; }
-  .ct-already{ font-size:.85rem; margin-bottom:10px; color:var(--ink-soft); }
-  .ct-big{ width:100%; justify-content:center; min-height:56px; font-size:1.05rem; margin-top:4px; }
-  .ct-or{ text-align:center; font-size:.76rem; color:var(--ink-faint); margin:10px 0; }
-  .ct-input{ display:flex; gap:10px; }
-  .ct-input .input{ flex:1; min-width:0; font-size:1.5rem; font-weight:700; text-align:center; min-height:56px; font-family:'JetBrains Mono',monospace; }
-  .ct-input .btn{ min-height:56px; padding:0 18px; }
-  .ct-nav{ display:flex; gap:8px; margin-top:14px; }
-  .ct-nav .btn{ flex:1; justify-content:center; padding-left:8px; padding-right:8px; }
-  .ct-end{ text-align:center; padding:20px 4px; }
-  .ct-end b{ font-size:1.4rem; }
-  .ct-end-btns{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
 
   /* elementi che esistono solo per il telefono: nascosti su desktop */
   .mobile-top, .m-note{ display:none; }
@@ -476,9 +545,6 @@
     .modal-actions{ gap:8px; }
     .modal-actions .btn{ flex:1 1 auto; justify-content:center; min-height:46px; }
 
-    .ct-card{ padding:16px; }
-    .ct-mat{ font-size:1.45rem; }
-    .ct-input .btn{ padding:0 12px; font-size:.86rem; }
     .settings-fields{ grid-template-columns:1fr; }
 
     /* tastierino PIN più comodo */
@@ -521,7 +587,7 @@
       <button class="pin-key" data-k="0">0</button>
       <button class="pin-key wide" data-k="back">&larr;</button>
     </div>
-    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 11</div>
+    <div style="margin-top:14px; font-size:.68rem; color:var(--ink-faint);">Versione app: rev. 12</div>
   </div>
 </div>
 
@@ -539,9 +605,14 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span>Giacenza</span>
       </button>
-      <button class="nav-item" data-screen="conta">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 6h11M9 12h11M9 18h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11M3.5 18l1.3 1.3L7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Conta</span>
+      <button class="nav-item" data-screen="prelievo">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M3 4h2.2l2 11h10.2l2-8H6.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="1.4" fill="currentColor"/><circle cx="16.5" cy="19.5" r="1.4" fill="currentColor"/></svg>
+        <span>Prelievo</span>
+        <i class="nav-badge" id="prBadge" hidden></i>
+      </button>
+      <button class="nav-item" data-screen="storico">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Storico</span>
       </button>
       <button class="nav-item" data-screen="cassetta">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6" stroke="currentColor" stroke-width="2"/><path d="M12 10v6M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -605,44 +676,84 @@
       </div>
     </section>
 
-    <!-- ===== CONTA ===== -->
-    <section class="screen" id="screen-conta">
+    <!-- ===== PRELIEVO (carrello) ===== -->
+    <section class="screen" id="screen-prelievo">
       <div class="page-head">
         <div>
-          <h2>Conta</h2>
-          <p>Scegli cosa contare (tutti i filtri sono facoltativi), poi scorri le righe una alla volta in ordine di ubicazione.</p>
+          <h2>Prelievo materiale</h2>
+          <p>Scrivi una volta sola operatore, macchina, ODL e data, aggiungi i materiali al carrello e conferma. Dal carrello puoi stampare il buono di prelievo.</p>
+        </div>
+      </div>
+
+      <div class="pr-grid">
+        <div class="pr-box pr-head" id="prHeadBox">
+          <h3><span class="pr-step">1</span> Dati del prelievo <span class="pr-hint">(valgono per tutti i materiali)</span></h3>
+          <div class="pr-fields">
+            <div class="field"><label for="prOperatore">Operatore</label><input class="input" id="prOperatore" type="text" list="prOpList" autocomplete="off" placeholder="Chi preleva" enterkeyhint="next"></div>
+            <div class="field"><label for="prMacchina">Macchina</label><input class="input" id="prMacchina" type="text" list="prMacList" autocomplete="off" placeholder="Dove va montato" enterkeyhint="next"></div>
+            <div class="field"><label for="prOdl">ODL</label><input class="input" id="prOdl" type="text" autocomplete="off" placeholder="Numero ordine di lavoro" enterkeyhint="next"></div>
+            <div class="field"><label for="prData">Data</label><input class="input" id="prData" type="date"></div>
+          </div>
+          <datalist id="prOpList"></datalist>
+          <datalist id="prMacList"></datalist>
+        </div>
+
+        <div class="pr-box pr-search">
+          <h3><span class="pr-step">2</span> Cerca il materiale</h3>
+          <input class="input" id="prSearch" type="text" placeholder="Cat.FS o parte della descrizione…" autocomplete="off" enterkeyhint="search">
+          <p class="pr-info" id="prSearchInfo"></p>
+          <div id="prResults" class="pr-results"></div>
+        </div>
+
+        <div class="pr-box pr-cart" id="prCartBox">
+          <h3><span class="pr-step">3</span> Carrello <span class="pr-count" id="prCartCount"></span></h3>
+          <div id="prCartLines" class="pr-lines"></div>
+          <div class="pr-actions">
+            <button class="btn btn-primary pr-confirm" id="btnPrConfirm" type="button">Conferma prelievo</button>
+            <button class="btn" id="btnPrPrint" type="button">Stampa</button>
+            <button class="btn" id="btnPrClear" type="button">Svuota</button>
+          </div>
+          <p class="pr-note">La giacenza SAP non viene modificata: "disponibile" = giacenza SAP meno i prelievi non ancora scaricati in SAP.</p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary pr-float" id="prFloat" type="button" hidden></button>
+    </section>
+
+    <!-- ===== STORICO PRELIEVI ===== -->
+    <section class="screen" id="screen-storico">
+      <div class="page-head">
+        <div>
+          <h2>Storico prelievi</h2>
+          <p>Tutti i prelievi registrati, nell'ordine del file Excel. Puoi correggerli, eliminarli, stamparli ed esportarli.</p>
         </div>
         <div class="head-actions">
-          <button class="btn" id="btnLockConta" title="Richiede di nuovo il codice per entrare in Conta, Cassetta medica, Inventario e Importa dati">Blocca</button>
+          <button class="btn btn-primary" id="btnStExport">Esporta Excel</button>
+          <button class="btn" id="btnLockStorico" title="Richiede di nuovo il codice per entrare in Storico prelievi, Cassetta medica, Inventario e Importa dati">Blocca</button>
         </div>
       </div>
 
-      <div id="contaSetup">
-        <div class="card ct-setup">
-          <div class="ct-filters">
-            <div class="field"><label>Divisione</label><select class="input" id="ctDiv"><option value="">Tutte le divisioni</option></select></div>
-            <div class="field"><label>Magazzino</label><select class="input" id="ctMag"><option value="">Tutti i magazzini</option></select></div>
-            <div class="field"><label>Ubicazione (anche solo una parte, es. A-01)</label><input class="input" id="ctUbi" type="text" list="ctUbiList" placeholder="Tutte le ubicazioni" autocomplete="off"><datalist id="ctUbiList"></datalist></div>
-            <div class="field"><label>Righe da includere</label>
-              <select class="input" id="ctScope">
-                <option value="da">Solo da contare</option>
-                <option value="tutte">Tutte (anche già contate)</option>
-                <option value="ricontrollo">Solo da ricontrollare</option>
-              </select>
-            </div>
-          </div>
-          <p class="result-count" id="ctPreview" style="margin:14px 0;"></p>
-          <button class="btn btn-primary ct-start" id="btnCtStart" type="button">Inizia a contare</button>
-        </div>
-      </div>
+      <div class="stat-row" id="stStats"></div>
 
-      <div id="contaRun" hidden>
-        <div class="ct-top">
-          <span id="ctProg"></span>
-          <div class="ct-bar"><i id="ctBar"></i></div>
-          <button class="btn btn-sm" type="button" id="btnCtStop">Cambia filtri</button>
-        </div>
-        <div class="ct-card" id="ctCard"></div>
+      <div class="search-row">
+        <input class="input" id="stSearch" type="text" placeholder="Cerca per cat.FS, descrizione, ODL, macchina, operatore…" autocomplete="off">
+        <select class="input" id="stStato">
+          <option value="da">Da esportare</option>
+          <option value="esportati">Già esportati</option>
+          <option value="tutti">Tutti</option>
+        </select>
+        <div class="field st-date"><label for="stFrom">Dal</label><input class="input" id="stFrom" type="date"></div>
+        <div class="field st-date"><label for="stTo">Al</label><input class="input" id="stTo" type="date"></div>
+      </div>
+      <p class="result-count" id="stCount"></p>
+
+      <div class="table-wrap cards-wrap">
+        <table class="dt cards stor">
+          <thead>
+            <tr><th>Data</th><th>ODL</th><th>Macchina</th><th>Cat.FS</th><th>Descrizione</th><th>Div. / Mag.</th><th>Quantità</th><th>Operatore</th><th>Stato</th><th></th></tr>
+          </thead>
+          <tbody id="stTbody"></tbody>
+        </table>
       </div>
     </section>
 
@@ -657,7 +768,7 @@
           <button class="btn btn-primary" id="btnCassAdd">+ Aggiungi materiale</button>
           <button class="btn" id="btnCassImport">Importa Excel</button>
           <button class="btn" id="btnCassExport">Esporta</button>
-          <button class="btn" id="btnLockCassetta" title="Richiede di nuovo il codice per entrare in Conta, Cassetta medica, Inventario e Importa dati">Blocca</button>
+          <button class="btn" id="btnLockCassetta" title="Richiede di nuovo il codice per entrare in Storico prelievi, Cassetta medica, Inventario e Importa dati">Blocca</button>
         </div>
       </div>
       <input type="file" id="cassFileInput" accept=".xlsx,.xls" hidden>
@@ -702,7 +813,7 @@
         </div>
         <div class="head-actions">
           <button class="btn btn-primary" id="btnExportInventario">Esporta inventario</button>
-          <button class="btn" id="btnLockInventario" title="Richiede di nuovo il codice per entrare in Conta, Cassetta medica, Inventario e Importa dati">Blocca</button>
+          <button class="btn" id="btnLockInventario" title="Richiede di nuovo il codice per entrare in Storico prelievi, Cassetta medica, Inventario e Importa dati">Blocca</button>
         </div>
       </div>
 
@@ -781,6 +892,7 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 <div id="modalRoot"></div>
+<div id="printArea" aria-hidden="true"></div>
 
 <script>
 (function(){
@@ -913,7 +1025,7 @@
   var SALT = 'magazzino-pin:';
   var HASH_PIN = '7abe48a9ada0095f6d3f4bb8e58d7e9f92d382177e0039a5d7dd63a7d5e2e0fd';   // accesso all'app
   var HASH_INV = 'e9345af106041b76b045d2f58dc577f37e274dc2050b88f05c53d0698d51c6d0';   // area Inventario
-  var PROTECTED_SCREENS = ['conta', 'cassetta', 'inventario', 'importa'];   // stesso codice, si sblocca una volta per entrambe
+  var PROTECTED_SCREENS = ['storico', 'cassetta', 'inventario', 'importa'];   // stesso codice, si sblocca una volta per entrambe
   var PIN_KEY = 'magazzino_unlocked_v1', INV_KEY = 'magazzino_inv_unlocked_v1';
   var invUnlockedMem = false;
 
@@ -1012,8 +1124,9 @@
     initNav();
     setSyncStatus('connecting');
     initGiacenza();
-    initConta();
     initCassetta();
+    initPrelievi();
+    renderCart();
     initInventario();
     initImporta();
     connectDb();
@@ -1024,8 +1137,9 @@
     document.querySelectorAll('.nav-item').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-screen') === scr); });
     document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', s.id === 'screen-' + scr); });
     if (scr === 'giacenza') renderGiacenza();
-    if (scr === 'conta') renderConta();
     if (scr === 'cassetta') renderCassetta();
+    if (scr === 'prelievo') renderPrelievo();
+    if (scr === 'storico') renderStorico();
     if (scr === 'inventario') renderInventario();
     var main = document.querySelector('.main');
     if (main) main.scrollTop = 0;
@@ -1059,7 +1173,7 @@
   }
 
   function askInventarioPin(onOk){
-    var html = '<h3>Area protetta</h3><p class="sub">Inserisci il codice per accedere a Conta, Cassetta medica, Inventario e Importa dati.</p>' +
+    var html = '<h3>Area protetta</h3><p class="sub">Inserisci il codice per accedere a Storico prelievi, Cassetta medica, Inventario e Importa dati.</p>' +
       '<div class="modal-fields"><div class="field"><label>Codice</label><input class="input" id="invPinInput" type="password" autocomplete="off" placeholder="Codice Inventario"></div>' +
       '<div class="pin-error" id="invPinError"></div></div>' +
       '<div class="modal-actions"><button class="btn" id="invPinCancel">Annulla</button><button class="btn btn-primary" id="invPinOk">Sblocca</button></div>';
@@ -1115,6 +1229,7 @@
     subscribeSettings();
     subscribeInventario();
     subscribeCassetta();
+    subscribePrelievi();
     renderGiacenza();
   }
 
@@ -1151,8 +1266,9 @@
   var scheduleRender = debounce(function(){
     populateFilters();
     if (currentScreen === 'giacenza') renderGiacenza();
-    if (currentScreen === 'conta') renderConta();
     if (currentScreen === 'cassetta') renderCassetta();
+    if (currentScreen === 'prelievo') renderPrelievo();
+    if (currentScreen === 'storico') renderStorico();
     if (currentScreen === 'inventario') renderInventario();
   }, 80);
 
@@ -1276,13 +1392,8 @@
     var mags = uniqSorted(all.map(function(i){ return i.magazzino; }));
     fillSelect('gzDiv', divs, 'Tutte le divisioni');
     fillSelect('invDiv', divs, 'Tutte le divisioni');
-    fillSelect('ctDiv', divs, 'Tutte le divisioni');
     fillSelect('gzMag', mags, 'Tutti i magazzini');
     fillSelect('invMag', mags, 'Tutti i magazzini');
-    fillSelect('ctMag', mags, 'Tutti i magazzini');
-    var ubs = uniqSorted(all.map(function(i){ return i.ubicazione; }));
-    var dl = document.getElementById('ctUbiList');
-    if (dl) dl.innerHTML = ubs.map(function(u){ return '<option value="' + esc(u) + '">'; }).join('');
   }
   function fillSelect(id, values, placeholder){
     var sel = document.getElementById(id);
@@ -1380,7 +1491,7 @@
         '<td class="cell-desc c-desc">' + esc(item.descrizione) + (item.note ? ' <span class="note-icon" title="' + esc(item.note) + '">&#128221;</span><span class="m-note">' + esc(item.note) + '</span>' : '') + '</td>' +
         '<td class="cell-muted c-meta" data-label="Div.">' + esc(item.divisione) + '</td>' +
         '<td class="cell-muted c-meta" data-label="Mag.">' + esc(item.magazzino) + '</td>' +
-        '<td class="mono c-qty"><b>' + fmtNum(item.quantita) + '</b> <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + '</td>' +
+        '<td class="mono c-qty"><b>' + fmtNum(item.quantita) + '</b> <span class="cell-muted">' + esc(item.um) + '</span> ' + stockBadge(item) + pendingNote(item) + '</td>' +
         '<td class="c-edit c-info c-wide" data-label="Ubicazione">' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">—</span>') + '</td>' +
       '</tr>';
     }).join('') + (total > LIST_LIMIT ? '<tr><td colspan="6" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + total + ': restringi la ricerca.</td></tr>' : '');
@@ -1405,11 +1516,10 @@
     function lockAll(){
       setInvUnlocked(false);
       showScreen('giacenza');
-      toast('Conta, Cassetta medica, Inventario e Importa dati bloccati', 'ok');
+      toast('Storico prelievi, Cassetta medica, Inventario e Importa dati bloccati', 'ok');
     }
     document.getElementById('btnLockInventario').addEventListener('click', lockAll);
     document.getElementById('btnLockImporta').addEventListener('click', lockAll);
-    document.getElementById('btnLockConta').addEventListener('click', lockAll);
     var soglia = document.getElementById('fldSoglia');
     soglia.addEventListener('change', function(){
       var v = parseQty(soglia.value);
@@ -1632,159 +1742,6 @@
     });
   }
 
-  /* ============ CONTA (conteggio guidato, area protetta) ============
-     Si scelgono i filtri (tutti facoltativi: divisione, magazzino, ubicazione, cosa includere), poi le righe
-     scorrono una alla volta in ordine di ubicazione. L'elenco viene fissato all'avvio: le righe già contate
-     non spariscono mentre si lavora, così si può tornare indietro a correggere. */
-  var ct = { queue: [], idx: 0, running: false, saved: 0, kb: false, lastId: null };
-
-  function cmpUbicazione(a, b){
-    var ua = String(a.ubicazione || ''), ub = String(b.ubicazione || '');
-    if (!ua !== !ub) return ua ? -1 : 1;                      // senza ubicazione in fondo
-    var c = ua.localeCompare(ub, 'it', { numeric: true });
-    return c || cmpMateriale(a, b);
-  }
-  function contaFilters(){
-    return {
-      div: document.getElementById('ctDiv').value,
-      mag: document.getElementById('ctMag').value,
-      ubi: document.getElementById('ctUbi').value.trim().toLowerCase(),
-      scope: document.getElementById('ctScope').value
-    };
-  }
-  function contaList(){
-    var f = contaFilters();
-    return Array.from(inventario.values()).filter(function(it){
-      if (f.div && it.divisione !== f.div) return false;
-      if (f.mag && it.magazzino !== f.mag) return false;
-      if (f.ubi && String(it.ubicazione || '').toLowerCase().indexOf(f.ubi) === -1) return false;
-      if (f.scope === 'da') return !isCounted(it);
-      if (f.scope === 'ricontrollo') return isFlagged(it);
-      return true;
-    }).sort(cmpUbicazione);
-  }
-
-  function initConta(){
-    ['ctDiv', 'ctMag', 'ctScope'].forEach(function(id){ document.getElementById(id).addEventListener('change', renderConta); });
-    document.getElementById('ctUbi').addEventListener('input', debounce(renderConta, 120));
-    document.getElementById('btnCtStart').addEventListener('click', startConta);
-    document.getElementById('btnCtStop').addEventListener('click', function(){ contaAction('stop'); });
-    document.getElementById('ctCard').addEventListener('click', function(e){
-      var b = e.target.closest('[data-ct]');
-      if (b) contaAction(b.getAttribute('data-ct'));
-    });
-    document.getElementById('ctCard').addEventListener('keydown', function(e){
-      if (e.key === 'Enter' && e.target && e.target.id === 'ctQty'){ e.preventDefault(); contaAction('save'); }
-    });
-  }
-
-  function renderConta(){
-    var setup = document.getElementById('contaSetup'), run = document.getElementById('contaRun');
-    if (ct.running){
-      setup.hidden = true; run.hidden = false;
-      renderContaCard();
-      return;
-    }
-    setup.hidden = false; run.hidden = true;
-    var n = dbAvailable ? contaList().length : 0;
-    var scope = document.getElementById('ctScope').value;
-    document.getElementById('ctPreview').innerHTML = !dbAvailable ? 'Database non connesso.' :
-      '<b>' + n + '</b> ' + (n === 1 ? 'riga' : 'righe') + (scope === 'da' ? ' da contare' : scope === 'ricontrollo' ? ' da ricontrollare' : '') + ' con questi filtri.';
-    document.getElementById('btnCtStart').disabled = !n;
-  }
-
-  function startConta(){
-    var list = contaList();
-    if (!list.length){ toast('Nessuna riga con questi filtri', 'err'); return; }
-    ct.queue = list.map(function(i){ return i.id; });
-    ct.idx = 0; ct.saved = 0; ct.kb = false; ct.lastId = null; ct.running = true;
-    renderConta();
-  }
-
-  function contaNext(){
-    ct.idx = Math.min(ct.queue.length, ct.idx + 1);
-    ct.lastId = null;
-    renderContaCard();
-  }
-
-  function contaAction(act){
-    var id = ct.queue[ct.idx];
-    var item = id ? inventario.get(id) : null;
-    if (act === 'stop'){ ct.running = false; ct.lastId = null; renderConta(); return; }
-    if (act === 'restart'){ startConta(); return; }
-    if (act === 'prev'){ ct.idx = Math.max(0, Math.min(ct.idx, ct.queue.length) - 1); ct.lastId = null; renderContaCard(); return; }
-    if (!item){ if (act === 'skip' || act === 'save' || act === 'sap') contaNext(); return; }
-    if (act === 'sap'){
-      ct.kb = false;
-      toast(countMessage(savePhysical(id, Number(item.quantita) || 0)), 'ok');
-      ct.saved++; contaNext();
-    } else if (act === 'save'){
-      var raw = document.getElementById('ctQty').value;
-      if (!String(raw).trim()){ toast('Scrivi la quantità contata, oppure tocca "Salta"', 'err'); return; }
-      var v = parseQty(raw);
-      if (v === null || v < 0){ toast('Quantità non valida', 'err'); return; }
-      ct.kb = true;
-      toast(countMessage(savePhysical(id, round3(v))), 'ok');
-      ct.saved++; contaNext();
-    } else if (act === 'skip'){
-      contaNext();
-    } else if (act === 'flag'){
-      toggleFlag(id);
-    } else if (act === 'ubi'){
-      openEditModal(id, 'ubicazione');
-    } else if (act === 'nota'){
-      openEditModal(id, 'note');
-    }
-  }
-
-  function renderContaCard(){
-    var card = document.getElementById('ctCard');
-    var total = ct.queue.length;
-    // righe eliminate nel frattempo (es. da un import): si salta avanti
-    while (ct.idx < total && !inventario.get(ct.queue[ct.idx])) ct.idx++;
-    var pct = total ? Math.round(100 * Math.min(ct.idx, total) / total) : 0;
-    document.getElementById('ctProg').textContent = ct.idx >= total ? 'Elenco finito' : 'Riga ' + (ct.idx + 1) + ' di ' + total;
-    document.getElementById('ctBar').style.width = pct + '%';
-
-    if (ct.idx >= total){
-      card.innerHTML =
-        '<div class="ct-end"><b>Fatto!</b><p>Hai passato tutte le ' + total + ' righe: ' + ct.saved + ' conteggi salvati in questa sessione.</p>' +
-        '<div class="ct-end-btns"><button class="btn btn-primary" type="button" data-ct="restart">Ricomincia con gli stessi filtri</button>' +
-        '<button class="btn" type="button" data-ct="prev">Torna all\'ultima riga</button>' +
-        '<button class="btn" type="button" data-ct="stop">Cambia filtri</button></div></div>';
-      ct.lastId = null;
-      return;
-    }
-    var id = ct.queue[ct.idx], item = inventario.get(id);
-    // se la stessa riga viene ridisegnata (es. arriva una modifica) non si perde quello che si sta scrivendo
-    var prevInput = document.getElementById('ctQty');
-    var typed = (ct.lastId === id && prevInput) ? prevInput.value : null;
-    var hadFocus = !!prevInput && document.activeElement === prevInput;
-    var d = diffOf(item);
-    var flagged = isFlagged(item);
-    card.innerHTML =
-      '<div class="ct-mat mono">' + esc(matOf(item)) + (flagged ? ' <span class="badge warn">Da ricontrollare</span>' : '') + '</div>' +
-      '<div class="ct-desc">' + esc(item.descrizione) + '</div>' +
-      '<div class="ct-meta">Divisione <b>' + esc(item.divisione || '—') + '</b> &middot; Magazzino <b>' + esc(item.magazzino || '—') + '</b></div>' +
-      '<div class="ct-boxes">' +
-        '<div class="ct-box"><span class="lbl">Ubicazione</span><b>' + (item.ubicazione ? esc(item.ubicazione) : '<span class="cell-muted">nessuna</span>') + '</b><button class="btn btn-sm" type="button" data-ct="ubi">Cambia</button></div>' +
-        '<div class="ct-box"><span class="lbl">Giacenza SAP</span><b class="mono">' + fmtNum(item.quantita) + ' ' + esc(item.um) + '</b>' + stockBadge(item) + '</div>' +
-      '</div>' +
-      '<div class="ct-note">' + (item.note ? '<span>' + esc(item.note) + '</span>' : '<span class="cell-muted">Nessuna nota</span>') + '<button class="btn btn-sm" type="button" data-ct="nota">Nota</button></div>' +
-      (isCounted(item) ? '<div class="ct-already">Già contata: <b>' + fmtNum(item.quantitaFisica) + '</b> &middot; differenza ' + diffCell(d) + '</div>' : '') +
-      '<button class="btn btn-primary ct-big" type="button" data-ct="sap">Uguale alla SAP (' + fmtNum(item.quantita) + ' ' + esc(item.um) + ')</button>' +
-      '<div class="ct-or">oppure scrivi quanti ce ne sono davvero</div>' +
-      '<div class="ct-input"><input class="input" id="ctQty" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="Quantità contata" value="' + (isCounted(item) ? esc(item.quantitaFisica) : '') + '">' +
-        '<button class="btn btn-primary" type="button" data-ct="save">Salva e prossimo</button></div>' +
-      '<div class="ct-nav"><button class="btn" type="button" data-ct="prev"' + (ct.idx === 0 ? ' disabled' : '') + '>&larr; Indietro</button>' +
-        '<button class="btn' + (flagged ? ' flag-on' : '') + '" type="button" data-ct="flag">&#9873; ' + (flagged ? 'Togli ricontrollo' : 'Da ricontrollare') + '</button>' +
-        '<button class="btn" type="button" data-ct="skip">Salta &rarr;</button></div>';
-    var qty = document.getElementById('ctQty');
-    if (typed !== null){ qty.value = typed; }
-    if (hadFocus || (typed === null && ct.kb)){ qty.focus(); qty.select(); }   // se si sta usando la tastiera, resta aperta sulla riga dopo
-    ct.lastId = id;
-  }
-
   /* ============ CASSETTA MEDICA ============
      Elenco a parte (non mescolato con la giacenza SAP), salvato nel documento settings/cassetta:
        { items: { id: { descrizione, quantita, ubicazione, scadenza ('AAAA-MM-GG' oppure ''), note, aggiornatoIl } } }
@@ -1903,7 +1860,7 @@
     document.getElementById('btnLockCassetta').addEventListener('click', function(){
       setInvUnlocked(false);
       showScreen('giacenza');
-      toast('Conta, Cassetta medica, Inventario e Importa dati bloccati', 'ok');
+      toast('Storico prelievi, Cassetta medica, Inventario e Importa dati bloccati', 'ok');
     });
     var fileIn = document.getElementById('cassFileInput');
     document.getElementById('btnCassImport').addEventListener('click', function(){ fileIn.value = ''; fileIn.click(); });
@@ -2215,6 +2172,528 @@
       });
     }
     paint();
+  }
+
+  /* ============ PRELIEVI: CARRELLO, STORICO, STAMPA, EXPORT ============
+     Ogni materiale prelevato è UNA riga nella collezione "prelievi" (come una riga del file Excel):
+       { v:2, cartId, seq, data ('AAAA-MM-GG'), odl, macchina, operatore, materiale, descrizione, divisione, magazzino,
+         um, ubicazione, quantita, itemId, esportato (bool), creatoIl, aggiornatoIl }
+     Le righe dello stesso prelievo (carrello) hanno lo stesso cartId.
+     La giacenza SAP NON viene mai modificata: "disponibile" = giacenza SAP - prelievi non ancora esportati/scaricati in SAP,
+     calcolato ogni volta. Così modificare o eliminare una riga aggiusta tutto da solo. */
+  var prelPending = new Map();       // id -> riga da esportare (sempre in ascolto)
+  var prelExported = new Map();      // id -> riga già esportata (caricate solo quando servono)
+  var prelExpLoaded = false;
+  var CART_KEY = 'magazzino_cart_v1', RECENT_KEY = 'magazzino_recent_v1';
+  var PR_RES_LIMIT = 30;
+  var cart = { operatore: '', macchina: '', odl: '', data: '', dataCustom: false, lines: [] };
+
+  /* ---- memoria sul dispositivo (bozza del carrello, ultimi nomi usati) ---- */
+  function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { window.localStorage.setItem(k, v); } catch(e){} }
+  function loadCart(){
+    try {
+      var o = JSON.parse(lsGet(CART_KEY) || 'null');
+      if (!o || typeof o !== 'object') return;
+      cart.operatore = String(o.operatore || ''); cart.macchina = String(o.macchina || ''); cart.odl = String(o.odl || '');
+      cart.dataCustom = !!o.dataCustom; cart.data = cart.dataCustom ? String(o.data || '') : '';
+      cart.lines = (Array.isArray(o.lines) ? o.lines : []).filter(function(l){ return l && typeof l.itemId === 'string' && typeof l.qty === 'number' && l.qty > 0; });
+    } catch(e){}
+  }
+  function saveCart(){ lsSet(CART_KEY, JSON.stringify(cart)); }
+  function getRecent(){
+    try { var o = JSON.parse(lsGet(RECENT_KEY) || '{}'); return { operatori: o.operatori || [], macchine: o.macchine || [] }; }
+    catch(e){ return { operatori: [], macchine: [] }; }
+  }
+  function pushRecent(kind, v){
+    v = String(v || '').trim(); if (!v) return;
+    var r = getRecent();
+    r[kind] = [v].concat(r[kind].filter(function(x){ return normKey(x) !== normKey(v); })).slice(0, 25);
+    lsSet(RECENT_KEY, JSON.stringify(r));
+  }
+  function fillDatalists(){
+    var r = getRecent(), ops = {}, macs = {};
+    function add(map, v){ v = String(v || '').trim(); if (v && !map[normKey(v)]) map[normKey(v)] = v; }
+    r.operatori.forEach(function(v){ add(ops, v); }); r.macchine.forEach(function(v){ add(macs, v); });
+    [prelPending, prelExported].forEach(function(m){ m.forEach(function(x){ add(ops, x.operatore); add(macs, x.macchina); }); });
+    function opts(map){ return Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){ return a.localeCompare(b, 'it'); }).map(function(v){ return '<option value="' + esc(v) + '">'; }).join(''); }
+    var a = document.getElementById('prOpList'), b = document.getElementById('prMacList');
+    if (a) a.innerHTML = opts(ops); if (b) b.innerHTML = opts(macs);
+  }
+
+  /* ---- database ---- */
+  function newPrelId(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function rowFromDoc(d){ return Object.assign({ id: d.id }, d.data()); }
+  function subscribePrelievi(){
+    dbNS.collection('prelievi').where('v', '==', 2).where('esportato', '==', false).onSnapshot(function(snap){
+      prelPending.clear();
+      snap.docs.forEach(function(d){ prelPending.set(d.id, rowFromDoc(d)); });
+      onPrelChange();
+    }, dbError);
+  }
+  // le righe già esportate si scaricano solo quando si apre l'elenco "Già esportati" / "Tutti" (risparmia letture)
+  function ensureExportedLoaded(){
+    if (prelExpLoaded || !dbAvailable) return;
+    prelExpLoaded = true;
+    dbNS.collection('prelievi').where('v', '==', 2).where('esportato', '==', true).onSnapshot(function(snap){
+      prelExported.clear();
+      snap.docs.forEach(function(d){ prelExported.set(d.id, rowFromDoc(d)); });
+      onPrelChange();
+    }, function(err){ prelExpLoaded = false; dbError(err); });
+  }
+  function onPrelChange(){
+    fillDatalists();
+    if (currentScreen === 'prelievo') renderPrelievo();
+    if (currentScreen === 'storico') renderStorico();
+    if (currentScreen === 'giacenza') renderGiacenza();
+  }
+  function allPrelRows(){ return Array.from(prelPending.values()).concat(Array.from(prelExported.values())); }
+
+  // quanto è già stato prelevato ma non ancora scaricato in SAP
+  function pendingQty(itemId){
+    var s = 0;
+    prelPending.forEach(function(r){ if (r.itemId === itemId) s += Number(r.quantita) || 0; });
+    return round3(s);
+  }
+  function availOf(item){ return round3((Number(item.quantita) || 0) - pendingQty(item.id)); }
+  function pendingNote(item){
+    var p = pendingQty(item.id);
+    return p > 0 ? ' <span class="badge neutral" title="Prelievi non ancora scaricati in SAP">&minus;' + fmtNum(p) + ' da scaricare</span>' : '';
+  }
+  function cartLine(itemId){ for (var i = 0; i < cart.lines.length; i++) if (cart.lines[i].itemId === itemId) return cart.lines[i]; return null; }
+
+  /* ---- inizializzazione ---- */
+  function initPrelievi(){
+    loadCart();
+    function bindHead(id, key){
+      var el = document.getElementById(id);
+      el.addEventListener('input', function(){
+        cart[key] = el.value;
+        if (key === 'data') cart.dataCustom = !!el.value && el.value !== todayDateStr();
+        el.classList.remove('invalid');
+        saveCart();
+      });
+    }
+    bindHead('prOperatore', 'operatore'); bindHead('prMacchina', 'macchina'); bindHead('prOdl', 'odl'); bindHead('prData', 'data');
+    ['prOperatore', 'prMacchina', 'prOdl'].forEach(function(id, i, arr){
+      document.getElementById(id).addEventListener('keydown', function(e){
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        (i < arr.length - 1 ? document.getElementById(arr[i + 1]) : document.getElementById('prSearch')).focus();
+      });
+    });
+    var search = document.getElementById('prSearch');
+    search.addEventListener('input', debounce(renderResults, 80));
+    search.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var rows = searchResults(search.value);
+      var qn = normKey(search.value);
+      var exact = rows.filter(function(it){ return normKey(matOf(it)) === qn; });
+      var pick = exact.length === 1 ? exact[0] : (rows.length === 1 ? rows[0] : null);
+      if (pick) openQtyModal(pick.id, 'add');
+      else toast(rows.length ? 'Più materiali corrispondono: scegli quello giusto dall\'elenco' : 'Nessun materiale trovato', rows.length ? 'ok' : 'err');
+    });
+    document.getElementById('btnPrConfirm').addEventListener('click', confirmPrelievo);
+    document.getElementById('btnPrPrint').addEventListener('click', function(){
+      if (!cart.lines.length){ toast('Il carrello è vuoto: niente da stampare', 'err'); return; }
+      printDoc({ bozza: true, data: cart.data, odl: cart.odl, macchina: cart.macchina, operatore: cart.operatore,
+        lines: cart.lines.map(function(l){ return { materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, ubicazione: l.ubicazione, um: l.um, quantita: l.qty }; }) });
+    });
+    document.getElementById('btnPrClear').addEventListener('click', function(){
+      if (!cart.lines.length) return;
+      var ov = openModal('<h3>Svuotare il carrello?</h3><p class="sub">Verranno tolti tutti i materiali (' + cart.lines.length + '). I dati del prelievo in alto restano.</p>' +
+        '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mOk">Svuota</button></div>');
+      ov.querySelector('#mCancel').addEventListener('click', closeModal);
+      ov.querySelector('#mOk').addEventListener('click', function(){ closeModal(); cart.lines = []; saveCart(); renderCart(); renderResults(); });
+    });
+    document.getElementById('prFloat').addEventListener('click', function(){
+      var box = document.getElementById('prCartBox');
+      if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('stSearch').addEventListener('input', debounce(renderStorico, 80));
+    ['stStato', 'stFrom', 'stTo'].forEach(function(id){ document.getElementById(id).addEventListener('change', renderStorico); });
+    document.getElementById('btnStExport').addEventListener('click', exportPrelievi);
+    document.getElementById('btnLockStorico').addEventListener('click', function(){
+      setInvUnlocked(false);
+      showScreen('giacenza');
+      toast('Storico prelievi, Cassetta medica, Inventario e Importa dati bloccati', 'ok');
+    });
+  }
+
+  /* ---- schermata Prelievo ---- */
+  function setIfIdle(id, v){
+    var el = document.getElementById(id);
+    if (el && document.activeElement !== el && el.value !== v) el.value = v;
+  }
+  function renderPrelievo(){
+    if (!cart.dataCustom) cart.data = todayDateStr();
+    setIfIdle('prOperatore', cart.operatore); setIfIdle('prMacchina', cart.macchina); setIfIdle('prOdl', cart.odl); setIfIdle('prData', cart.data);
+    renderResults();
+    renderCart();
+  }
+
+  function searchResults(q){
+    q = String(q || '').trim();
+    if (!q) return [];
+    var qn = normKey(q);
+    var rows = filterItems(q, '', '');
+    rows.sort(function(a, b){ return (normKey(matOf(a)) === qn ? 0 : 1) - (normKey(matOf(b)) === qn ? 0 : 1); });
+    return rows;
+  }
+  function renderResults(){
+    var q = document.getElementById('prSearch').value.trim();
+    var box = document.getElementById('prResults'), info = document.getElementById('prSearchInfo');
+    if (!inventario.size){
+      info.textContent = dbAvailable ? 'La giacenza è vuota: importa prima il file SAP da "Importa dati".' : 'Database non connesso.';
+      box.innerHTML = ''; return;
+    }
+    if (!q){ info.textContent = 'Scrivi il Cat.FS (anche solo una parte) o una parola della descrizione.'; box.innerHTML = ''; return; }
+    var rows = searchResults(q);
+    info.textContent = !rows.length ? 'Nessun materiale trovato.'
+      : (rows.length > PR_RES_LIMIT ? 'Mostrati i primi ' + PR_RES_LIMIT + ' su ' + rows.length + ': scrivi di più per restringere.' : rows.length + (rows.length === 1 ? ' materiale trovato' : ' materiali trovati'));
+    box.innerHTML = rows.slice(0, PR_RES_LIMIT).map(function(it){
+      var av = availOf(it), pend = pendingQty(it.id), inCart = cartLine(it.id);
+      var cls = av <= 0 ? ' zero' : (av <= itemThreshold(it) ? ' low' : '');
+      var meta = [it.divisione ? 'Div. ' + it.divisione : '', it.magazzino ? 'Mag. ' + it.magazzino : ''].filter(Boolean).join(' · ');
+      return '<div class="pr-res">' +
+        '<div class="pr-res-main"><div class="pr-res-top"><span class="mono">' + esc(matOf(it)) + '</span>' + (it.ubicazione ? '<span class="pr-res-ub">' + esc(it.ubicazione) + '</span>' : '') + '</div>' +
+          '<div class="pr-res-desc">' + esc(it.descrizione) + '</div><div class="pr-res-meta">' + esc(meta) + '</div></div>' +
+        '<div class="pr-res-side"><div><div class="pr-avail' + cls + '">Disp. ' + fmtNum(av) + ' ' + esc(it.um) + '</div>' +
+          '<div class="pr-res-sub">SAP ' + fmtNum(it.quantita) + (pend ? ' · da scaricare ' + fmtNum(pend) : '') + (inCart ? ' · nel carrello ' + fmtNum(inCart.qty) : '') + '</div></div>' +
+          '<button class="btn btn-primary" type="button" data-add="' + esc(it.id) + '">+ Aggiungi</button></div>' +
+      '</div>';
+    }).join('');
+    box.querySelectorAll('[data-add]').forEach(function(btn){
+      btn.addEventListener('click', function(){ openQtyModal(btn.getAttribute('data-add'), 'add'); });
+    });
+  }
+
+  function renderCart(){
+    var n = cart.lines.length;
+    document.getElementById('prCartCount').textContent = n ? n + (n === 1 ? ' materiale' : ' materiali') : '';
+    var box = document.getElementById('prCartLines');
+    if (!n){
+      box.innerHTML = '<div class="pr-empty">Il carrello è vuoto.<br>Cerca un materiale e premi "+ Aggiungi".</div>';
+    } else {
+      box.innerHTML = cart.lines.map(function(l){
+        var item = inventario.get(l.itemId), warn = '';
+        if (!item) warn = 'Materiale non più presente in giacenza';
+        else { var av = availOf(item); if (l.qty > av) warn = 'Oltre il disponibile (' + fmtNum(av) + ' ' + (item.um || '') + ')'; }
+        var meta = [l.divisione ? 'Div. ' + l.divisione : '', l.magazzino ? 'Mag. ' + l.magazzino : '', l.ubicazione || ''].filter(Boolean).join(' · ');
+        return '<div class="pr-line">' +
+          '<div><div class="pr-line-top"><span class="mono">' + esc(l.materiale) + '</span></div><div class="pr-line-desc">' + esc(l.descrizione) + '</div><div class="pr-line-meta">' + esc(meta) + '</div>' +
+            (warn ? '<div class="pr-line-warn">&#9888; ' + esc(warn) + '</div>' : '') + '</div>' +
+          '<div class="pr-line-qty">' + fmtNum(l.qty) + ' <span class="cell-muted">' + esc(l.um) + '</span></div>' +
+          '<div class="pr-line-btns"><button class="btn btn-sm" type="button" data-ce="' + esc(l.itemId) + '"' + (item ? '' : ' disabled') + '>Modifica quantità</button>' +
+            '<button class="btn btn-sm" type="button" data-cd="' + esc(l.itemId) + '">Rimuovi</button></div>' +
+        '</div>';
+      }).join('');
+      box.querySelectorAll('[data-ce]').forEach(function(b){ b.addEventListener('click', function(){ openQtyModal(b.getAttribute('data-ce'), 'set'); }); });
+      box.querySelectorAll('[data-cd]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var id = b.getAttribute('data-cd');
+          cart.lines = cart.lines.filter(function(l){ return l.itemId !== id; });
+          saveCart(); renderCart(); renderResults();
+        });
+      });
+    }
+    ['btnPrConfirm', 'btnPrPrint', 'btnPrClear'].forEach(function(id){ document.getElementById(id).disabled = !n; });
+    var fl = document.getElementById('prFloat');
+    fl.hidden = !n;
+    fl.textContent = 'Carrello: ' + n + (n === 1 ? ' materiale' : ' materiali') + ' — vai al carrello';
+    var bd = document.getElementById('prBadge');
+    if (bd){ bd.hidden = !n; bd.textContent = n; }
+  }
+
+  function openQtyModal(itemId, mode){
+    var item = inventario.get(itemId);
+    if (!item){ toast('Materiale non trovato in giacenza', 'err'); return; }
+    var line = cartLine(itemId), isSet = mode === 'set' && !!line;
+    var av = availOf(item), pend = pendingQty(itemId);
+    var base = (!isSet && line) ? line.qty : 0;
+    var overlay = openModal('<h3>' + (isSet ? 'Modifica quantità' : 'Quantità da prelevare') + '</h3>' +
+      '<p class="sub"><span class="mono">' + esc(matOf(item)) + '</span> &middot; ' + esc(item.descrizione) + '<br>' + esc([item.divisione, item.magazzino, item.ubicazione].filter(Boolean).join(' · ')) + '</p>' +
+      '<p class="sub">Disponibile: <b>' + fmtNum(av) + ' ' + esc(item.um) + '</b> (SAP ' + fmtNum(item.quantita) + (pend ? ', già prelevati e da scaricare ' + fmtNum(pend) : '') + ')' +
+        (line && !isSet ? '<br>Già nel carrello: <b>' + fmtNum(line.qty) + '</b> &mdash; la quantità che scrivi si somma' : '') + '</p>' +
+      '<div class="modal-fields"><div class="field"><label>' + (isSet ? 'Quantità nel carrello' : 'Quantità da aggiungere') + ' (' + esc(item.um || 'pezzi') + ')</label>' +
+        '<input class="input" id="qtyVal" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + (isSet ? esc(line.qty) : '1') + '"></div>' +
+        '<p class="qty-hint" id="qtyHint"></p></div>' +
+      '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mSave">' + (isSet ? 'Salva' : 'Aggiungi al carrello') + '</button></div>');
+    var input = overlay.querySelector('#qtyVal'), hint = overlay.querySelector('#qtyHint');
+    function refreshHint(){
+      var n = parseQty(input.value);
+      if (n === null || n <= 0){ hint.className = 'qty-hint'; hint.textContent = ''; return; }
+      var tot = round3(base + n);
+      if (tot > av){ hint.className = 'qty-hint over'; hint.textContent = 'Attenzione: ' + fmtNum(tot) + ' supera il disponibile (' + fmtNum(av) + '). Puoi proseguire, ma verifica.'; }
+      else { hint.className = 'qty-hint'; hint.textContent = 'Totale a carrello: ' + fmtNum(tot) + ' · resterebbero ' + fmtNum(round3(av - tot)); }
+    }
+    input.addEventListener('input', refreshHint);
+    refreshHint();
+    input.focus(); input.select();
+    input.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); overlay.querySelector('#mSave').click(); } });
+    overlay.querySelector('#mCancel').addEventListener('click', closeModal);
+    overlay.querySelector('#mSave').addEventListener('click', function(){
+      var n = parseQty(input.value);
+      if (n === null || n <= 0){ toast('Quantità non valida', 'err'); return; }
+      n = round3(n);
+      closeModal();
+      if (line){ line.qty = isSet ? n : round3(line.qty + n); }
+      else cart.lines.push({ itemId: item.id, qty: n, materiale: matOf(item), descrizione: item.descrizione || '', divisione: item.divisione || '', magazzino: item.magazzino || '', um: item.um || '', ubicazione: item.ubicazione || '' });
+      saveCart(); renderCart(); renderResults();
+      toast((isSet ? 'Quantità aggiornata: ' : 'Nel carrello: ') + matOf(item) + ' × ' + fmtNum(cartLine(item.id).qty), 'ok');
+    });
+  }
+
+  function confirmPrelievo(){
+    if (!dbAvailable){ toast('Database non disponibile', 'err'); return; }
+    if (!cart.lines.length){ toast('Il carrello è vuoto', 'err'); return; }
+    var fields = [['operatore', 'prOperatore', 'operatore'], ['macchina', 'prMacchina', 'macchina'], ['odl', 'prOdl', 'ODL']];
+    var missing = [];
+    fields.forEach(function(f){
+      var el = document.getElementById(f[1]);
+      var bad = !String(cart[f[0]] || '').trim();
+      el.classList.toggle('invalid', bad);
+      if (bad) missing.push(f[2]);
+    });
+    var data = parseDateCell(cart.data || null);
+    var elData = document.getElementById('prData');
+    elData.classList.toggle('invalid', !data);
+    if (!data) missing.push('data');
+    if (missing.length){
+      toast('Compila prima: ' + missing.join(', '), 'err');
+      var first = document.querySelector('#prHeadBox .invalid');
+      if (first){ first.focus(); if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      return;
+    }
+    var hdr = { operatore: cart.operatore.trim(), macchina: cart.macchina.trim(), odl: cart.odl.trim(), data: data };
+    var cartId = newPrelId('k'), now = todayISO();
+    var batch = dbNS.batch(), recs = [];
+    cart.lines.forEach(function(l, i){
+      var id = newPrelId('p') + i;
+      var rec = { v: 2, cartId: cartId, seq: i, data: hdr.data, odl: hdr.odl, macchina: hdr.macchina, operatore: hdr.operatore,
+        materiale: l.materiale, descrizione: l.descrizione, divisione: l.divisione, magazzino: l.magazzino, um: l.um, ubicazione: l.ubicazione,
+        quantita: l.qty, itemId: l.itemId, esportato: false, creatoIl: now, aggiornatoIl: now };
+      batch.set(dbNS.collection('prelievi').doc(id), rec);
+      recs.push(Object.assign({ id: id }, rec));
+    });
+    var backup = JSON.parse(JSON.stringify(cart));
+    pushRecent('operatori', hdr.operatore); pushRecent('macchine', hdr.macchina);
+    // il carrello si svuota subito; se il salvataggio fallisce viene rimesso com'era
+    cart.lines = []; cart.macchina = ''; cart.odl = ''; cart.data = ''; cart.dataCustom = false;
+    saveCart(); renderPrelievo();
+    batch.commit().catch(function(err){
+      console.error(err);
+      cart = backup; saveCart(); if (currentScreen === 'prelievo') renderPrelievo();
+      toast('Prelievo NON salvato: il carrello è stato ripristinato' + errMsg(err), 'err');
+    });
+    showPrelievoDone(recs);
+  }
+
+  function docFromRecs(recs, bozza){
+    var r0 = recs[0];
+    return { bozza: !!bozza, id: r0.cartId, data: r0.data, odl: r0.odl, macchina: r0.macchina, operatore: r0.operatore,
+      lines: recs.slice().sort(function(a, b){ return (a.seq || 0) - (b.seq || 0); }).map(function(r){
+        return { materiale: r.materiale, descrizione: r.descrizione, divisione: r.divisione, magazzino: r.magazzino, ubicazione: r.ubicazione, um: r.um, quantita: r.quantita };
+      }) };
+  }
+  function showPrelievoDone(recs){
+    var ov = openModal('<div class="pr-done"><h3>Prelievo registrato</h3>' +
+      '<p class="sub"><b>' + recs.length + (recs.length === 1 ? ' materiale' : ' materiali') + '</b> &middot; ODL ' + esc(recs[0].odl) + ' &middot; ' + esc(recs[0].macchina) + ' &middot; ' + esc(recs[0].operatore) + ' &middot; ' + fmtDateIt(recs[0].data) + '</p>' +
+      '<ul class="pr-done-list">' + recs.map(function(r){ return '<li><span><b class="mono">' + esc(r.materiale) + '</b> ' + esc(r.descrizione) + '</span><span class="mono">' + fmtNum(r.quantita) + ' ' + esc(r.um) + '</span></li>'; }).join('') + '</ul></div>' +
+      '<div class="modal-actions"><button class="btn" id="mClose">Chiudi</button><button class="btn btn-primary" id="mPrint">Stampa buono di prelievo</button></div>');
+    ov.querySelector('#mClose').addEventListener('click', closeModal);
+    ov.querySelector('#mPrint').addEventListener('click', function(){ printDoc(docFromRecs(recs, false)); });
+  }
+
+  /* ---- stampa del buono ---- */
+  function printDoc(doc){
+    var area = document.getElementById('printArea');
+    var now = new Date();
+    var rows = doc.lines.map(function(l, i){
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.materiale) + '</td><td>' + esc(l.descrizione) + '</td><td>' + esc(l.divisione) + '</td><td>' + esc(l.magazzino) + '</td><td>' + esc(l.ubicazione || '') + '</td><td class="pd-q">' + fmtNum(l.quantita) + ' ' + esc(l.um || '') + '</td></tr>';
+    }).join('');
+    var d = doc.data ? fmtDateIt(parseDateCell(doc.data) || '') || esc(doc.data) : '';
+    area.innerHTML = '<h1 class="pd-title">Buono di prelievo materiale</h1>' +
+      '<p class="pd-sub">' + (doc.bozza ? 'Bozza: prelievo non ancora registrato nell\'app' : 'Prelievo registrato') + ' &middot; stampato il ' + now.toLocaleDateString('it-IT') + ' alle ' + now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + '</p>' +
+      '<div class="pd-meta"><div><span>Data</span>' + d + '</div><div><span>ODL</span>' + esc(doc.odl || '') + '</div><div><span>Macchina</span>' + esc(doc.macchina || '') + '</div><div><span>Operatore</span>' + esc(doc.operatore || '') + '</div></div>' +
+      '<table class="pd-table"><thead><tr><th>N.</th><th>Cat.FS</th><th>Descrizione</th><th>Div.</th><th>Mag.</th><th>Ubicazione</th><th>Quantità</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="pd-sign"><div>Firma operatore</div><div>Firma magazzino</div></div>';
+    window.print();
+  }
+
+  /* ---- schermata Storico ---- */
+  function stFiltered(){
+    var stato = document.getElementById('stStato').value;
+    if (stato !== 'da') ensureExportedLoaded();
+    var words = document.getElementById('stSearch').value.toLowerCase().split(/\s+/).filter(Boolean);
+    var from = document.getElementById('stFrom').value, to = document.getElementById('stTo').value;
+    var rows = stato === 'da' ? Array.from(prelPending.values()) : stato === 'esportati' ? Array.from(prelExported.values()) : allPrelRows();
+    return rows.filter(function(r){
+      if (from && r.data < from) return false;
+      if (to && r.data > to) return false;
+      if (!words.length) return true;
+      var hay = [r.materiale, r.descrizione, r.odl, r.macchina, r.operatore, r.divisione, r.magazzino, r.ubicazione].join(' ').toLowerCase();
+      return words.every(function(w){ return hay.indexOf(w) !== -1; });
+    });
+  }
+  function cmpStorico(a, b){
+    if (a.data !== b.data) return a.data < b.data ? 1 : -1;
+    if ((a.creatoIl || '') !== (b.creatoIl || '')) return (a.creatoIl || '') < (b.creatoIl || '') ? 1 : -1;
+    if (a.cartId !== b.cartId) return a.cartId < b.cartId ? 1 : -1;
+    return (a.seq || 0) - (b.seq || 0);
+  }
+  function cartRows(cartId){ return allPrelRows().filter(function(r){ return r.cartId === cartId; }).sort(function(a, b){ return (a.seq || 0) - (b.seq || 0); }); }
+
+  function renderStorico(){
+    var rows = stFiltered().sort(cmpStorico);
+    var carts = {}; prelPending.forEach(function(r){ carts[r.cartId] = 1; });
+    document.getElementById('stStats').innerHTML =
+      '<div class="stat-tile"><div class="n mono">' + prelPending.size + '</div><div class="l">Righe da esportare</div></div>' +
+      '<div class="stat-tile"><div class="n mono">' + Object.keys(carts).length + '</div><div class="l">Prelievi da esportare</div></div>' +
+      '<div class="stat-tile"><div class="n mono">' + (prelExpLoaded ? prelExported.size : '—') + '</div><div class="l">Righe già esportate</div></div>';
+    var tbody = document.getElementById('stTbody'), countEl = document.getElementById('stCount');
+    if (!dbAvailable){ tbody.innerHTML = emptyRow(10, 'Database non connesso'); countEl.textContent = ''; return; }
+    var stato = document.getElementById('stStato').value;
+    var filtered = document.getElementById('stSearch').value.trim() || document.getElementById('stFrom').value || document.getElementById('stTo').value;
+    if (!rows.length){
+      tbody.innerHTML = emptyRow(10, filtered ? 'Nessun risultato' : (stato === 'da' ? 'Nessun prelievo da esportare' : 'Nessun prelievo'), filtered ? 'Cambia la ricerca o le date.' : 'I prelievi confermati dalla sezione "Prelievo" compaiono qui.');
+      countEl.textContent = '';
+      return;
+    }
+    countEl.textContent = rows.length + (rows.length === 1 ? ' riga' : ' righe');
+    var prev = null;
+    tbody.innerHTML = rows.slice(0, LIST_LIMIT).map(function(r){
+      var start = r.cartId !== prev; prev = r.cartId;
+      var id = esc(r.id), n = start ? cartRows(r.cartId).length : 0;
+      return '<tr data-row="' + id + '"' + (start ? ' class="cart-start"' : '') + '>' +
+        '<td class="c-edit c-info" data-label="Data"><span class="mono">' + fmtDateIt(r.data) + '</span></td>' +
+        '<td class="c-edit c-info" data-label="ODL">' + esc(r.odl) + '</td>' +
+        '<td class="c-edit c-info" data-label="Macchina">' + esc(r.macchina) + '</td>' +
+        '<td class="mono c-mat">' + esc(r.materiale) + '</td>' +
+        '<td class="cell-desc c-desc">' + esc(r.descrizione) + '</td>' +
+        '<td class="cell-muted c-meta" data-label="Div. / Mag.">' + esc([r.divisione, r.magazzino].filter(Boolean).join(' · ')) + '</td>' +
+        '<td class="mono c-qty"><b>' + fmtNum(r.quantita) + '</b> <span class="cell-muted">' + esc(r.um) + '</span></td>' +
+        '<td class="c-edit c-info" data-label="Operatore">' + esc(r.operatore) + '</td>' +
+        '<td class="c-meta" data-label="Stato">' + (r.esportato ? '<span class="badge neutral st-state done">Esportato</span>' : '<span class="badge warn st-state">Da esportare</span>') + '</td>' +
+        '<td class="c-act">' +
+          '<button class="btn btn-sm" type="button" data-st="edit" data-id="' + id + '">Modifica</button>' +
+          '<button class="btn btn-sm" type="button" data-st="del" data-id="' + id + '">Elimina</button>' +
+          (start ? '<button class="btn btn-sm" type="button" data-st="print" data-id="' + id + '" title="Stampa tutto il prelievo (' + n + ' righe)">Stampa (' + n + ')</button>' : '') +
+        '</td></tr>';
+    }).join('') + (rows.length > LIST_LIMIT ? '<tr><td colspan="10" class="cell-muted">Mostrate le prime ' + LIST_LIMIT + ' righe di ' + rows.length + ': restringi la ricerca.</td></tr>' : '');
+    tbody.querySelectorAll('[data-st]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-id'), act = b.getAttribute('data-st');
+        var r = prelPending.get(id) || prelExported.get(id);
+        if (!r) return;
+        if (act === 'edit') openPrelEdit(r);
+        else if (act === 'del') confirmDeletePrel(r);
+        else printDoc(docFromRecs(cartRows(r.cartId), false));
+      });
+    });
+  }
+
+  function prelRef(id){ return dbNS.collection('prelievi').doc(id); }
+  function openPrelEdit(r){
+    var sib = cartRows(r.cartId).filter(function(x){ return x.id !== r.id; });
+    var ov = openModal('<h3>Modifica riga di prelievo</h3>' +
+      '<p class="sub"><span class="mono">' + esc(r.materiale) + '</span> &middot; ' + esc(r.descrizione) + '<br>' + esc([r.divisione, r.magazzino].filter(Boolean).join(' · ')) + '. Per cambiare materiale elimina la riga e rifai il prelievo.</p>' +
+      '<div class="modal-fields">' +
+        '<div class="field-row"><div class="field"><label>Data</label><input class="input" id="eData" type="date" value="' + esc(r.data) + '"></div>' +
+          '<div class="field"><label>ODL</label><input class="input" id="eOdl" type="text" autocomplete="off" value="' + esc(r.odl) + '"></div></div>' +
+        '<div class="field-row"><div class="field"><label>Macchina</label><input class="input" id="eMac" type="text" list="prMacList" autocomplete="off" value="' + esc(r.macchina) + '"></div>' +
+          '<div class="field"><label>Operatore</label><input class="input" id="eOp" type="text" list="prOpList" autocomplete="off" value="' + esc(r.operatore) + '"></div></div>' +
+        '<div class="field-row"><div class="field"><label>Quantità (' + esc(r.um || 'pezzi') + ')</label><input class="input" id="eQty" type="text" inputmode="decimal" autocomplete="off" value="' + esc(r.quantita) + '"></div>' +
+          '<div class="field"><label>Stato</label><select class="input" id="eStato"><option value="da"' + (r.esportato ? '' : ' selected') + '>Da esportare</option><option value="esp"' + (r.esportato ? ' selected' : '') + '>Già esportato</option></select></div></div>' +
+        (sib.length ? '<label style="display:flex; gap:8px; align-items:flex-start; font-size:.84rem;"><input type="checkbox" id="eAll" checked style="margin-top:3px;"> <span>Applica data, ODL, macchina e operatore anche alle altre ' + sib.length + (sib.length === 1 ? ' riga' : ' righe') + ' dello stesso prelievo (la quantità e lo stato restano solo di questa riga)</span></label>' : '') +
+      '</div><div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mSave">Salva</button></div>');
+    ov.querySelector('#mCancel').addEventListener('click', closeModal);
+    ov.querySelector('#mSave').addEventListener('click', function(){
+      var data = parseDateCell(ov.querySelector('#eData').value || null);
+      var odl = ov.querySelector('#eOdl').value.trim(), mac = ov.querySelector('#eMac').value.trim(), op = ov.querySelector('#eOp').value.trim();
+      var q = parseQty(ov.querySelector('#eQty').value);
+      if (!data){ toast('Data non valida', 'err'); return; }
+      if (!odl || !mac || !op){ toast('ODL, macchina e operatore sono obbligatori', 'err'); return; }
+      if (q === null || q <= 0){ toast('Quantità non valida', 'err'); return; }
+      var now = todayISO();
+      var head = { data: data, odl: odl, macchina: mac, operatore: op };
+      var mine = Object.assign({}, head, { quantita: round3(q), esportato: ov.querySelector('#eStato').value === 'esp', aggiornatoIl: now });
+      var all = ov.querySelector('#eAll');
+      var batch = dbNS.batch();
+      batch.update(prelRef(r.id), mine);
+      if (all && all.checked) sib.forEach(function(x){ batch.update(prelRef(x.id), Object.assign({}, head, { aggiornatoIl: now })); });
+      closeModal();
+      pushRecent('operatori', op); pushRecent('macchine', mac);
+      batch.commit().catch(function(err){ console.error(err); toast('Modifica non salvata' + errMsg(err), 'err'); });
+      toast('Modifica salvata', 'ok');
+    });
+  }
+
+  function confirmDeletePrel(r){
+    var ov = openModal('<h3>Eliminare la riga di prelievo?</h3><p class="sub"><span class="mono">' + esc(r.materiale) + '</span> &middot; ' + esc(r.descrizione) + ' &middot; ' + fmtNum(r.quantita) + ' ' + esc(r.um) +
+      '<br>ODL ' + esc(r.odl) + ' &middot; ' + esc(r.macchina) + ' &middot; ' + fmtDateIt(r.data) + '<br>' +
+      (r.esportato ? 'La riga è già stata esportata: eliminarla non cambia nulla in SAP.' : 'Il materiale tornerà disponibile.') + ' L\'operazione non si può annullare.</p>' +
+      '<div class="modal-actions"><button class="btn" id="mCancel">Annulla</button><button class="btn btn-primary" id="mDel">Elimina</button></div>');
+    ov.querySelector('#mCancel').addEventListener('click', closeModal);
+    ov.querySelector('#mDel').addEventListener('click', function(){
+      closeModal();
+      prelRef(r.id).delete().catch(function(err){ console.error(err); toast('Eliminazione non salvata' + errMsg(err), 'err'); });
+      toast('Riga eliminata', 'ok');
+    });
+  }
+
+  /* ---- esportazione: colonne nell'ordine richiesto (Operatore in fondo) ---- */
+  var PREL_COLS = ['Data', 'Odl', 'Macchina', 'Cat.FS', 'Descrizione', 'Divisione', 'Magazzino', 'Quantità', 'Operatore'];
+  function numIfPlain(v){ v = String(v == null ? '' : v); return /^[1-9]\d{0,14}$/.test(v) ? Number(v) : v; }   // codici solo numeri restano numeri, con zeri iniziali restano testo
+  function buildPrelieviWorkbook(rows){
+    var sorted = rows.slice().sort(function(a, b){
+      if (a.data !== b.data) return a.data < b.data ? -1 : 1;
+      if ((a.creatoIl || '') !== (b.creatoIl || '')) return (a.creatoIl || '') < (b.creatoIl || '') ? -1 : 1;
+      if (a.cartId !== b.cartId) return a.cartId < b.cartId ? -1 : 1;
+      return (a.seq || 0) - (b.seq || 0);
+    });
+    var out = sorted.map(function(r){
+      var p = String(r.data).split('-').map(Number);
+      return { 'Data': new Date(Date.UTC(p[0], p[1] - 1, p[2])), 'Odl': numIfPlain(r.odl), 'Macchina': r.macchina || '', 'Cat.FS': numIfPlain(r.materiale),
+        'Descrizione': r.descrizione || '', 'Divisione': r.divisione || '', 'Magazzino': r.magazzino || '', 'Quantità': Number(r.quantita) || 0, 'Operatore': r.operatore || '' };
+    });
+    var ws = XLSX.utils.json_to_sheet(out, { header: PREL_COLS, cellDates: true });
+    ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 44 }, { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 18 }];
+    for (var i = 1; i <= out.length; i++){
+      var c = ws[XLSX.utils.encode_cell({ r: i, c: 0 })];
+      if (c && c.t === 'd') c.z = 'dd/mm/yyyy';
+    }
+    ws['!autofilter'] = { ref: 'A1:' + XLSX.utils.encode_col(PREL_COLS.length - 1) + (out.length + 1) };
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Prelievi');
+    return { data: XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellDates: true }), count: out.length };
+  }
+  function exportPrelievi(){
+    var rows = stFiltered();
+    if (!rows.length){ toast('Nessuna riga da esportare con questi filtri', 'err'); return; }
+    var out = buildPrelieviWorkbook(rows);
+    downloadArray('Prelievi_' + todayISO().slice(0, 10) + '.xlsx', out.data);
+    var todo = rows.filter(function(r){ return !r.esportato; });
+    if (!todo.length){ toast('Esportate ' + out.count + ' righe', 'ok'); return; }
+    var ov = openModal('<h3>File esportato (' + out.count + ' righe)</h3>' +
+      '<p class="sub">Vuoi segnare come <b>esportate</b> le ' + todo.length + ' righe che erano da esportare? Quando le hai caricate in SAP, smettono di ridurre il "disponibile" e spariscono dall\'elenco "Da esportare". Puoi sempre ritrovarle in "Già esportati".</p>' +
+      '<div class="modal-actions"><button class="btn" id="mNo">No, lasciale da esportare</button><button class="btn btn-primary" id="mYes">Sì, segna come esportate</button></div>');
+    ov.querySelector('#mNo').addEventListener('click', closeModal);
+    ov.querySelector('#mYes').addEventListener('click', function(){
+      closeModal();
+      var now = todayISO(), i = 0;
+      function next(){
+        if (i >= todo.length) return Promise.resolve();
+        var batch = dbNS.batch();
+        todo.slice(i, i + 400).forEach(function(r){ batch.update(prelRef(r.id), { esportato: true, esportatoIl: now, aggiornatoIl: now }); });
+        i += 400;
+        return batch.commit().then(next);
+      }
+      next().catch(function(err){ console.error(err); toast('Non tutte le righe sono state segnate' + errMsg(err), 'err'); });
+      toast(todo.length + ' righe segnate come esportate', 'ok');
+    });
   }
 
   /* ============ IMPORTA ============ */
